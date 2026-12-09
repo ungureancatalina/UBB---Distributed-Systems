@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<title>Secventa - salvarea unei rezervari</title>
+<style>
+    body { margin: 0; background: #fff; }
+    svg { display: block; font-family: Helvetica, Arial, sans-serif; font-size: 11px; }
+    .box { fill: #f5f5f5; stroke: #666; stroke-width: 1; }
+    .life { stroke: #999; stroke-dasharray: 4 3; }
+    .m { stroke: #333; stroke-width: 1; fill: none; marker-end: url(#a); }
+    .r { stroke: #333; stroke-width: 1; fill: none; stroke-dasharray: 4 3; marker-end: url(#o); }
+</style>
+</head>
+<body>
+<svg width="820" height="515" viewBox="0 0 820 515" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <marker id="a" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+        <marker id="o" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M0,0 L10,5 L0,10" fill="none" stroke="#333"/></marker>
+    </defs>
+
+    <!-- participants x: 40 Utilizator, 150 Browser, 270 ReservationController, 400 ReservationService, 530 SQL Server, 650 PostgreSQL, 765 Oracle -->
+    <g stroke="#333" fill="none">
+        <circle cx="40" cy="16" r="7"/><line x1="40" y1="23" x2="40" y2="40"/>
+        <line x1="28" y1="30" x2="52" y2="30"/><line x1="40" y1="40" x2="30" y2="52"/><line x1="40" y1="40" x2="50" y2="52"/>
+    </g>
+    <text x="40" y="66" text-anchor="middle">Utilizator</text>
+    <rect x="110" y="30" width="80" height="30" class="box"/><text x="150" y="49" text-anchor="middle">Browser</text>
+    <rect x="208" y="30" width="124" height="30" class="box"/><text x="270" y="49" text-anchor="middle">ReservationController</text>
+    <rect x="342" y="30" width="116" height="30" class="box"/><text x="400" y="49" text-anchor="middle">ReservationService</text>
+    <rect x="485" y="30" width="90" height="30" class="box"/><text x="530" y="49" text-anchor="middle">SQL Server</text>
+    <rect x="605" y="30" width="90" height="30" class="box"/><text x="650" y="49" text-anchor="middle">PostgreSQL</text>
+    <rect x="725" y="30" width="80" height="30" class="box"/><text x="765" y="49" text-anchor="middle">Oracle</text>
+
+    <line x1="40" y1="72" x2="40" y2="510" class="life"/>
+    <line x1="150" y1="60" x2="150" y2="510" class="life"/>
+    <line x1="270" y1="60" x2="270" y2="510" class="life"/>
+    <line x1="400" y1="60" x2="400" y2="510" class="life"/>
+    <line x1="530" y1="60" x2="530" y2="510" class="life"/>
+    <line x1="650" y1="60" x2="650" y2="510" class="life"/>
+    <line x1="765" y1="60" x2="765" y2="510" class="life"/>
+
+    <path d="M40 95 L148 95" class="m"/><text x="46" y="90">1: completează formularul</text>
+    <path d="M150 125 L268 125" class="m"/><text x="156" y="120">2: POST /reservations</text>
+    <path d="M270 155 L398 155" class="m"/><text x="276" y="150">3: saveReservation(r)</text>
+
+    <path d="M400 185 L528 185" class="m"/><text x="406" y="180">4: SELECT membru</text>
+    <path d="M530 210 L402 210" class="r"/><text x="440" y="205">5: membrul</text>
+
+    <path d="M400 240 L648 240" class="m"/><text x="510" y="235">6: SELECT joc</text>
+    <path d="M650 265 L402 265" class="r"/><text x="520" y="260">7: jocul</text>
+
+    <path d="M400 295 L763 295" class="m"/><text x="540" y="290">8: verifică dacă masa e liberă</text>
+    <path d="M765 320 L402 320" class="r"/><text x="560" y="315">9: liberă</text>
+
+    <path d="M400 350 L763 350" class="m"/><text x="510" y="345">10: verifică dacă e liber un exemplar din joc</text>
+    <path d="M765 375 L402 375" class="r"/><text x="560" y="370">11: liber</text>
+
+    <path d="M400 405 L763 405" class="m"/><text x="540" y="400">12: INSERT rezervare</text>
+
+    <path d="M400 435 L272 435" class="r"/><text x="280" y="430">13: rezervarea salvată</text>
+    <path d="M270 465 L152 465" class="r"/><text x="158" y="460">14: 302 + mesaj</text>
+    <path d="M150 495 L42 495" class="r"/><text x="48" y="490">15: afișează lista</text>
+</svg>
+</body>
+</html>

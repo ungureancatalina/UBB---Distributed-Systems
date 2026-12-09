@@ -1,0 +1,33 @@
+PREPROCESSING REPORT
+
+Cleaning steps (rows removed -> rows left)
+  raw rows                                                              -> 141166
+  duplicate video_id                                            -0      -> 141166
+  default_language is not English (empty language is kept)      -12575  -> 128591
+  title mostly in a non-Latin script (>50% of letters)          -234    -> 128357
+  duration < 60s                                                -1426   -> 126931
+  views < 1000                                                  -2551   -> 124380
+  likes hidden (engagement cannot be computed)                  -870    -> 123510
+  channel subscriber count hidden                               -0      -> 123510
+  likes + comments > views (data anomaly)                       -0      -> 123510
+
+Final: 123510 videos from 719 channels, age 30-1094 days
+split (by channel, seed 42): train 98340 rows / 575 channels, test 25170 rows / 144 channels (20.4% of rows)
+split_random: train 98725 rows, test 24785 rows
+engagement_rate capped at the 99.9th percentile (0.2030); 124 rows affected
+Features dropped for (almost) no variation: made_for_kids, cat_category_29, cat_pets_animals
+Model features: 54
+
+Targets (after cleaning)
+       engagement_rate    log_views  rel_log_views
+count      123510.0000  123510.0000    123510.0000
+mean            0.0351      11.7776         0.0362
+std             0.0279       1.8276         0.9062
+min             0.0000       6.9088        -6.0862
+25%             0.0160      10.6064        -0.4284
+50%             0.0281      11.8169         0.0000
+75%             0.0449      12.9579         0.4612
+max             0.2030      20.1435         9.1730
+
+Caveats: publish_hour is UTC; channels come from 'most popular' charts (skewed to successful channels);
+default_language is creator-set and sometimes empty, so a few non-English videos can remain.

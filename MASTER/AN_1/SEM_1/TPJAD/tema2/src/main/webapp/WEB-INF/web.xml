@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0">
+
+    <display-name>Dice &amp; Coffee - Tema 2 (EJB + JPA, 3 databases)</display-name>
+
+    <!-- The EJBs (service, repository) are found by their annotations.
+         The database connections are defined in config/DatabaseConfig.java (@DataSourceDefinition) and used in persistence.xml. -->
+
+    <!-- CRUD for games (PostgreSQL) -->
+    <servlet>
+        <servlet-name>games</servlet-name>
+        <servlet-class>ro.tpjad.cafe.controller.GameController</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>games</servlet-name>
+        <url-pattern>/games</url-pattern>
+    </servlet-mapping>
+
+    <!-- CRUD for members (SQL Server) -->
+    <servlet>
+        <servlet-name>members</servlet-name>
+        <servlet-class>ro.tpjad.cafe.controller.MemberController</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>members</servlet-name>
+        <url-pattern>/members</url-pattern>
+    </servlet-mapping>
+
+    <!-- CRUD for reservations (Oracle); the list shows data from all 3 databases -->
+    <servlet>
+        <servlet-name>reservations</servlet-name>
+        <servlet-class>ro.tpjad.cafe.controller.ReservationController</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>reservations</servlet-name>
+        <url-pattern>/reservations</url-pattern>
+    </servlet-mapping>
+
+    <!-- start page: index.jsp sends the browser to /reservations -->
+    <welcome-file-list>
+        <welcome-file>index.jsp</welcome-file>
+    </welcome-file-list>
+
+    <jsp-config>
+        <jsp-property-group>
+            <url-pattern>*.jsp</url-pattern>
+            <url-pattern>*.jspf</url-pattern>
+            <page-encoding>UTF-8</page-encoding>
+            <trim-directive-whitespaces>true</trim-directive-whitespaces>
+        </jsp-property-group>
+    </jsp-config>
+
+    <session-config>
+        <session-timeout>30</session-timeout>
+    </session-config>
+
+    <error-page>
+        <location>/WEB-INF/jsp/error.jsp</location>
+    </error-page>
+</web-app>

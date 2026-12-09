@@ -1,0 +1,11 @@
+.env
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+data/raw/*
+!data/raw/.gitkeep
+
+# Random Forest preliminary runs and interrupted atomic saves
+models/random_forest_smoke.joblib
+models/random_forest*.joblib.tmp
+reports/random_forest_smoke/

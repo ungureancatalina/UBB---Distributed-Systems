@@ -1,0 +1,13 @@
+pandas==3.1.1
+numpy==2.5.4
+scikit-learn==1.9.1
+xgboost==3.4.1
+matplotlib
+seaborn
+python-dotenv
+google-api-python-client
+jupyter
+statsmodels
+streamlit==1.67.0
+joblib==1.5.3
+scipy

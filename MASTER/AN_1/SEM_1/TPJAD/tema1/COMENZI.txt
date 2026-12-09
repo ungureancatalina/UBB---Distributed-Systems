@@ -1,0 +1,27 @@
+COMENZI (PowerShell, merg din orice folder; Docker Desktop pornit)
+
+=== JETTY (8082) ===
+Pornire:
+Start-Process "C:\Users\ungur\OneDrive\Desktop\facultate_materiale\sem1\tpjad\tema1\scripts\manual\start-jetty.bat"
+Oprire:
+Stop-Process -Force -Id (Get-NetTCPConnection -LocalPort 8082 -State Listen).OwningProcess
+Recompilare (opresti intai serverul, apoi il pornesti dupa):
+docker run --rm -v "C:\Users\ungur\OneDrive\Desktop\facultate_materiale\sem1\tpjad\tema1:/app" -v boardgame-cafe-m2:/root/.m2 -w /app maven:3.9-eclipse-temurin-21 mvn -q -B -pl catalog-service clean package; Copy-Item "C:\Users\ungur\OneDrive\Desktop\facultate_materiale\sem1\tpjad\tema1\catalog-service\target\catalog.war" "C:\Users\ungur\OneDrive\Desktop\facultate_materiale\sem1\tpjad\tema1\servers\jetty-base\webapps\" -Force
+
+=== WILDFLY (8083) ===
+Pornire:
+Start-Process "C:\Users\ungur\OneDrive\Desktop\facultate_materiale\sem1\tpjad\tema1\scripts\manual\start-wildfly.bat"
+Oprire:
+Stop-Process -Force -Id (Get-NetTCPConnection -LocalPort 8083 -State Listen).OwningProcess
+Recompilare (opresti intai serverul, apoi il pornesti dupa):
+docker run --rm -v "C:\Users\ungur\OneDrive\Desktop\facultate_materiale\sem1\tpjad\tema1:/app" -v boardgame-cafe-m2:/root/.m2 -w /app maven:3.9-eclipse-temurin-21 mvn -q -B -pl reservation-service clean package; Copy-Item "C:\Users\ungur\OneDrive\Desktop\facultate_materiale\sem1\tpjad\tema1\reservation-service\target\reservations.war" "C:\Users\ungur\OneDrive\Desktop\facultate_materiale\sem1\tpjad\tema1\servers\wildfly-35.0.0.Final\standalone\deployments\" -Force
+
+=== TOMCAT (8081) ===
+Pornire:
+Start-Process "C:\Users\ungur\OneDrive\Desktop\facultate_materiale\sem1\tpjad\tema1\scripts\manual\start-tomcat.bat"
+Oprire:
+Stop-Process -Force -Id (Get-NetTCPConnection -LocalPort 8081 -State Listen).OwningProcess
+Recompilare (opresti intai serverul, apoi il pornesti dupa):
+docker run --rm -v "C:\Users\ungur\OneDrive\Desktop\facultate_materiale\sem1\tpjad\tema1:/app" -v boardgame-cafe-m2:/root/.m2 -w /app maven:3.9-eclipse-temurin-21 mvn -q -B -pl gateway-ui clean package; Copy-Item "C:\Users\ungur\OneDrive\Desktop\facultate_materiale\sem1\tpjad\tema1\gateway-ui\target\cafe.war" "C:\Users\ungur\OneDrive\Desktop\facultate_materiale\sem1\tpjad\tema1\servers\apache-tomcat-10.1.34\webapps\" -Force
+
+Aplicatia: http://localhost:8081/cafe/

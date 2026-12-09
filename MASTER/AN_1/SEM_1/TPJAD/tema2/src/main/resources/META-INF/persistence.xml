@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Three persistence units, one per database server. Each uses a JTA datasource defined in
+    config/DatabaseConfig.java (@DataSourceDefinition) and manages only its own entity.
+    hibernate.hbm2ddl.auto=update creates the table at the first deployment (see also the sql/ scripts).
+-->
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd"
+             version="3.0">
+
+    <!-- PostgreSQL: games -->
+    <persistence-unit name="gamesPU" transaction-type="JTA">
+        <jta-data-source>java:app/jdbc/GamesDS</jta-data-source>
+        <class>ro.tpjad.cafe.model.Game</class>
+        <exclude-unlisted-classes>true</exclude-unlisted-classes>
+        <properties>
+            <property name="hibernate.hbm2ddl.auto" value="update"/>
+            <property name="hibernate.show_sql" value="false"/>
+        </properties>
+    </persistence-unit>
+
+    <!-- Microsoft SQL Server: members -->
+    <persistence-unit name="membersPU" transaction-type="JTA">
+        <jta-data-source>java:app/jdbc/MembersDS</jta-data-source>
+        <class>ro.tpjad.cafe.model.Member</class>
+        <exclude-unlisted-classes>true</exclude-unlisted-classes>
+        <properties>
+            <property name="hibernate.hbm2ddl.auto" value="update"/>
+            <property name="hibernate.show_sql" value="false"/>
+        </properties>
+    </persistence-unit>
+
+    <!-- Oracle Database: reservations -->
+    <persistence-unit name="reservationsPU" transaction-type="JTA">
+        <jta-data-source>java:app/jdbc/ReservationsDS</jta-data-source>
+        <class>ro.tpjad.cafe.model.Reservation</class>
+        <exclude-unlisted-classes>true</exclude-unlisted-classes>
+        <properties>
+            <property name="hibernate.hbm2ddl.auto" value="update"/>
+            <property name="hibernate.show_sql" value="false"/>
+        </properties>
+    </persistence-unit>
+</persistence>

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="640" viewBox="0 0 1000 640" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="640" fill="#fff"/>
+
+  <!-- participants -->
+  <g font-size="14" font-weight="700" text-anchor="middle">
+    <rect x="30" y="16" width="160" height="50" rx="8" fill="#e8f3ed" stroke="#2f6b4f" stroke-width="2"/>
+    <text x="110" y="38" fill="#2f6b4f">Browser</text>
+    <text x="110" y="56" font-size="11" font-weight="400">app.js</text>
+    <rect x="270" y="16" width="180" height="50" rx="8" fill="#fbeedd" stroke="#d9822b" stroke-width="2"/>
+    <text x="360" y="38" fill="#a85f15">Tomcat</text>
+    <text x="360" y="56" font-size="11" font-weight="400">ProxyServlet</text>
+    <rect x="530" y="16" width="200" height="50" rx="8" fill="#f7e1dd" stroke="#b3412f" stroke-width="2"/>
+    <text x="630" y="38" fill="#8c2a1b">WildFly</text>
+    <text x="630" y="56" font-size="11" font-weight="400">ReservationsServlet / Service</text>
+    <rect x="790" y="16" width="180" height="50" rx="8" fill="#e3edfb" stroke="#3a7bd5" stroke-width="2"/>
+    <text x="880" y="38" fill="#2b5ea8">Jetty</text>
+    <text x="880" y="56" font-size="11" font-weight="400">GamesServlet / GameCatalog</text>
+  </g>
+  <g stroke="#999" stroke-dasharray="5 5">
+    <line x1="110" y1="66" x2="110" y2="625"/>
+    <line x1="360" y1="66" x2="360" y2="625"/>
+    <line x1="630" y1="66" x2="630" y2="625"/>
+    <line x1="880" y1="66" x2="880" y2="625"/>
+  </g>
+
+  <g font-size="12">
+    <!-- 1 -->
+    <line x1="110" y1="100" x2="358" y2="100" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+    <text x="118" y="93">1. POST api/booking/reservations {json}</text>
+    <!-- 2 -->
+    <line x1="360" y1="140" x2="628" y2="140" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+    <text x="368" y="133">2. POST /reservations/api/reservations</text>
+    <!-- 3 self -->
+    <rect x="622" y="155" width="16" height="70" fill="#f7e1dd" stroke="#b3412f"/>
+    <text x="646" y="172">3. ReservationRequest.fromJson()</text>
+    <text x="646" y="189">validare nume, dată, slot,</text>
+    <text x="646" y="206">capacitate masă, masă liberă</text>
+    <text x="646" y="222" fill="#b3412f">(400 / 409 la eroare)</text>
+    <!-- 4 -->
+    <line x1="638" y1="260" x2="878" y2="260" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+    <text x="646" y="253">4. GET /catalog/api/games/{id}</text>
+    <!-- 5 -->
+    <line x1="880" y1="295" x2="640" y2="295" stroke="#333" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#a)"/>
+    <text x="700" y="288">5. 200 {minPlayers, maxPlayers, …}</text>
+    <!-- 6 self -->
+    <rect x="622" y="305" width="16" height="45" fill="#f7e1dd" stroke="#b3412f"/>
+    <text x="646" y="322">6. verifică nr. jucători</text>
+    <text x="646" y="339">generează cod BGC-XXXXX</text>
+    <!-- 7 -->
+    <line x1="638" y1="380" x2="878" y2="380" stroke="#333" stroke-width="1.8" marker-end="url(#a)"/>
+    <text x="646" y="373">7. POST /catalog/api/games/{id}/holds</text>
+    <text x="700" y="397" font-size="11" fill="#555">{slot:"2026-11-05 18:00", code}</text>
+    <!-- Jetty sync -->
+    <rect x="872" y="388" width="16" height="40" fill="#e3edfb" stroke="#3a7bd5"/>
+    <text x="866" y="422" text-anchor="end" font-size="11" fill="#2b5ea8">hold() synchronized</text>
+    <!-- 8 -->
+    <line x1="880" y1="465" x2="640" y2="465" stroke="#333" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#a)"/>
+    <text x="664" y="458">8. 201 {remainingCopies}  sau 409</text>
+    <!-- 9 self -->
+    <rect x="622" y="475" width="16" height="30" fill="#f7e1dd" stroke="#b3412f"/>
+    <text x="646" y="495">9. salvează Reservation în memorie</text>
+    <!-- 10 -->
+    <line x1="630" y1="540" x2="362" y2="540" stroke="#333" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#a)"/>
+    <text x="380" y="533">10. 201 Created {code, table, game …}</text>
+    <!-- 11 -->
+    <line x1="360" y1="590" x2="112" y2="590" stroke="#333" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#a)"/>
+    <text x="120" y="583">11. 201 + X-Upstream: reservation-service@WildFly</text>
+    <text x="120" y="610" font-size="11" fill="#555">UI afișează biletul cu codul rezervării</text>
+  </g>
+</svg>

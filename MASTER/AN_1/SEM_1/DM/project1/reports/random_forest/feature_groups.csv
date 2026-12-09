@@ -1,0 +1,28 @@
+target,feature_set,group,impurity_importance,permutation_importance
+engagement_rate,all,Category/topics,0.311927615059889,0.18708513206812546
+engagement_rate,all,Channel statistics,0.5205287668203815,0.12138999447125447
+engagement_rate,all,Publishing time,0.004833403981592544,6.606729042255566e-05
+engagement_rate,all,Title characteristics,0.013477224416658093,0.00014142584458030067
+engagement_rate,all,Video characteristics,0.14923298972147897,0.08075588025994523
+engagement_rate,video_only,Category/topics,0.5554403562552801,0.2832805953803549
+engagement_rate,video_only,Publishing time,0.021141823381348877,-0.002372289801563921
+engagement_rate,video_only,Title characteristics,0.04794928885549951,0.016760877563015076
+engagement_rate,video_only,Video characteristics,0.3754685315078714,0.23759263851048584
+log_views,all,Category/topics,0.02466729178169638,0.0008969889702835632
+log_views,all,Channel statistics,0.9307774583139479,0.7950408133109473
+log_views,all,Publishing time,0.0010111437097224338,0.0006706597439526841
+log_views,all,Title characteristics,0.006584798158236842,0.0022973598557865845
+log_views,all,Video characteristics,0.03695930803639662,0.026192907998499892
+log_views,video_only,Category/topics,0.5263478449763128,0.08628413178875079
+log_views,video_only,Publishing time,0.030767829127659147,0.0017870632452353207
+log_views,video_only,Title characteristics,0.18530949030731564,0.04678452776869965
+log_views,video_only,Video characteristics,0.25757483558871225,0.08759665282203885
+rel_log_views,all,Category/topics,0.017093539607158037,6.324021006538505e-05
+rel_log_views,all,Channel statistics,0.15356639173897974,0.0043937212256491606
+rel_log_views,all,Publishing time,0.11620588006076607,0.0010328531705533716
+rel_log_views,all,Title characteristics,0.028898128302144124,0.0006233159693919354
+rel_log_views,all,Video characteristics,0.684236060290952,0.040023888848479405
+rel_log_views,video_only,Category/topics,0.0289179340604338,0.0001281562484027665
+rel_log_views,video_only,Publishing time,0.14137399471518888,-1.1701336746217654e-07
+rel_log_views,video_only,Title characteristics,0.04648985658475088,0.0010194436830389675
+rel_log_views,video_only,Video characteristics,0.7832182146396265,0.03589326217809632

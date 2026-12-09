@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="430" viewBox="0 0 1000 430" font-family="Segoe UI, Arial, sans-serif" font-size="12">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+  </defs>
+  <rect width="1000" height="430" fill="#fff"/>
+
+  <!-- left: docker -->
+  <rect x="10" y="10" width="485" height="410" rx="12" fill="#f5f7fa" stroke="#555" stroke-width="1.5"/>
+  <text x="25" y="36" font-size="15" font-weight="700">A. Docker Compose  (deploy.ps1 -Mode docker)</text>
+  <rect x="25" y="52" width="455" height="40" rx="6" fill="#fff" stroke="#999"/>
+  <text x="35" y="70">mvn package  →  cafe.war, catalog.war, reservations.war</text>
+  <text x="35" y="86" fill="#666">(Maven local sau în containerul maven:3.9-eclipse-temurin-21)</text>
+  <line x1="250" y1="92" x2="250" y2="110" stroke="#333" marker-end="url(#a)"/>
+
+  <rect x="25" y="112" width="455" height="295" rx="8" fill="none" stroke="#888" stroke-dasharray="6 4"/>
+  <text x="35" y="130" fill="#555">rețeaua internă Docker (DNS: jetty, wildfly, tomcat)</text>
+
+  <rect x="40" y="142" width="425" height="72" rx="8" fill="#fbeedd" stroke="#d9822b" stroke-width="2"/>
+  <text x="52" y="162" font-weight="700" fill="#a85f15">cafe-tomcat   tomcat:10.1-jdk21-temurin</text>
+  <text x="52" y="180">webapps/cafe.war        host 8081 → 8080</text>
+  <text x="52" y="198" fill="#555">CATALOG_URL=http://jetty:8080/catalog, RESERVATION_URL=…</text>
+
+  <rect x="40" y="224" width="425" height="72" rx="8" fill="#e3edfb" stroke="#3a7bd5" stroke-width="2"/>
+  <text x="52" y="244" font-weight="700" fill="#2b5ea8">cafe-jetty   jetty:12.0-jdk21  (modul ee10-deploy)</text>
+  <text x="52" y="262">/var/lib/jetty/webapps/catalog.war    host 8082 → 8080</text>
+  <text x="52" y="280" fill="#555">JETTY_BASE = /var/lib/jetty</text>
+
+  <rect x="40" y="306" width="425" height="88" rx="8" fill="#f7e1dd" stroke="#b3412f" stroke-width="2"/>
+  <text x="52" y="326" font-weight="700" fill="#8c2a1b">cafe-wildfly   quay.io/wildfly/wildfly:latest-jdk21</text>
+  <text x="52" y="344">standalone/deployments/reservations.war</text>
+  <text x="52" y="362">host 8083 → 8080,  9990 → 9990 (consolă admin)</text>
+  <text x="52" y="380" fill="#555">CATALOG_URL=http://jetty:8080/catalog</text>
+
+  <!-- right: local -->
+  <rect x="505" y="10" width="485" height="410" rx="12" fill="#f5f7fa" stroke="#555" stroke-width="1.5"/>
+  <text x="520" y="36" font-size="15" font-weight="700">B. Instalare locală  (deploy.ps1 -Mode local)</text>
+  <rect x="520" y="52" width="455" height="40" rx="6" fill="#fff" stroke="#999"/>
+  <text x="530" y="70">install-servers.ps1 → servers/ (arhive zip oficiale)</text>
+  <text x="530" y="86" fill="#666">un singur JDK 21, trei procese JVM separate pe localhost</text>
+
+  <rect x="535" y="112" width="425" height="88" rx="8" fill="#fbeedd" stroke="#d9822b" stroke-width="2"/>
+  <text x="547" y="132" font-weight="700" fill="#a85f15">apache-tomcat-10.1.x</text>
+  <text x="547" y="150">conf/server.xml: Connector port 8080 → 8081</text>
+  <text x="547" y="168">webapps/cafe.war (autoDeploy)</text>
+  <text x="547" y="186" fill="#555">bin/startup.bat · shutdown.bat</text>
+
+  <rect x="535" y="210" width="425" height="88" rx="8" fill="#e3edfb" stroke="#3a7bd5" stroke-width="2"/>
+  <text x="547" y="230" font-weight="700" fill="#2b5ea8">jetty-home-12.0.x  +  jetty-base</text>
+  <text x="547" y="248">start.jar --add-modules=server,http,ee10-deploy</text>
+  <text x="547" y="266">jetty-base/webapps/catalog.war</text>
+  <text x="547" y="284" fill="#555">java -jar start.jar jetty.http.port=8082</text>
+
+  <rect x="535" y="308" width="425" height="88" rx="8" fill="#f7e1dd" stroke="#b3412f" stroke-width="2"/>
+  <text x="547" y="328" font-weight="700" fill="#8c2a1b">wildfly-35.0.0.Final</text>
+  <text x="547" y="346">standalone/deployments/reservations.war (scanner)</text>
+  <text x="547" y="364">standalone.bat -Djboss.socket.binding.port-offset=3</text>
+  <text x="547" y="382" fill="#555">→ HTTP 8083, management 9993</text>
+</svg>

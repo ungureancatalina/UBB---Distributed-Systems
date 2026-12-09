@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dice &amp; Coffee - Board Game Café</title>
+    <link rel="stylesheet" href="css/style.css?v=10">
+</head>
+<body>
+<header class="topbar">
+    <div class="container topbar-inner">
+        <div class="brand">
+            <div>
+                <span class="brand-name">Dice &amp; Coffee</span>
+                <span class="brand-sub">Board game café · reservations</span>
+            </div>
+        </div>
+    </div>
+    <nav class="container tabs">
+        <button class="tab active" data-tab="games">Games</button>
+        <button class="tab" data-tab="recommend">Recommendations</button>
+        <button class="tab" data-tab="book">New reservation</button>
+        <button class="tab" data-tab="mine">My reservations</button>
+    </nav>
+</header>
+
+<div class="container layout">
+    <main>
+        <!-- GAMES -->
+        <section id="tab-games" class="panel active">
+            <h1>Game catalog</h1>
+            <p class="muted">Browse the shelf and filter by group size, play time and difficulty.</p>
+            <form id="filters" class="toolbar">
+                <label>Search<input name="q" placeholder="Name or category"></label>
+                <label>Players<input name="players" type="number" min="1" max="12"></label>
+                <label>Max. time (min)<input name="maxTime" type="number" min="5" step="5"></label>
+                <label>Difficulty
+                    <select name="difficulty">
+                        <option value="">Any</option>
+                        <option value="EASY">Easy</option>
+                        <option value="MEDIUM">Medium</option>
+                        <option value="HARD">Hard</option>
+                    </select>
+                </label>
+                <div class="toolbar-actions">
+                    <button type="submit" class="btn">Apply</button>
+                    <button type="reset" class="btn btn-secondary">Clear</button>
+                </div>
+            </form>
+            <p class="muted" id="games-count"></p>
+            <div class="table-wrap">
+                <table class="data">
+                    <thead>
+                    <tr><th>Game</th><th>Category</th><th>Players</th><th>Time</th><th>Difficulty</th><th>Copies</th><th></th></tr>
+                    </thead>
+                    <tbody id="games"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- RECOMMEND -->
+        <section id="tab-recommend" class="panel">
+            <h1>Recommendations</h1>
+            <p class="muted">Enter your group size and available time to get a ranked list of suitable games.</p>
+            <form id="recommend-form" class="toolbar">
+                <label>Players<input name="players" type="number" min="1" max="12" value="4" required></label>
+                <label>Available time (min)<input name="time" type="number" min="5" max="300" step="5" value="60" required></label>
+                <label>Difficulty
+                    <select name="difficulty">
+                        <option value="">No preference</option>
+                        <option value="EASY">Easy</option>
+                        <option value="MEDIUM">Medium</option>
+                        <option value="HARD">Hard</option>
+                    </select>
+                </label>
+                <div class="toolbar-actions"><button type="submit" class="btn">Show recommendations</button></div>
+            </form>
+            <div class="table-wrap">
+                <table class="data">
+                    <thead><tr><th>#</th><th>Game</th><th>Score</th><th>Why</th><th></th></tr></thead>
+                    <tbody id="recommendations"><tr><td colspan="5" class="empty">No results yet.</td></tr></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- NEW RESERVATION -->
+        <section id="tab-book" class="panel">
+            <h1>New reservation</h1>
+            <p class="muted">Pick a day and a time, then choose a table and a game.</p>
+            <form id="book-form" class="book-layout">
+                <div class="book-steps">
+                    <div class="step">
+                        <div class="step-head"><span class="step-no">1</span>When and who</div>
+                        <div class="grid-3">
+                            <label>Your name<input name="customerName" required minlength="2" maxlength="60" placeholder="e.g. Ana Pop"></label>
+                            <label>Players<input name="players" type="number" min="1" max="8" value="4" required></label>
+                            <label>Date<input name="date" type="date" required></label>
+                            <label>From<select name="start" required></select></label>
+                            <label>To<select name="end" required></select></label>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-head"><span class="step-no">2</span>Choose a table</div>
+                        <div id="tables" class="tiles tiles-tables"></div>
+                    </div>
+                    <div class="step">
+                        <div class="step-head"><span class="step-no">3</span>Choose a game</div>
+                        <div id="book-games" class="tiles tiles-games"></div>
+                    </div>
+                </div>
+
+                <aside class="summary">
+                    <h2>Your reservation</h2>
+                    <dl id="summary"></dl>
+                    <button type="submit" class="btn btn-block">Confirm reservation</button>
+                </aside>
+            </form>
+        </section>
+
+        <!-- MY RESERVATIONS -->
+        <section id="tab-mine" class="panel">
+            <h1>My reservations</h1>
+            <p class="muted">The reservations you made from this browser.</p>
+            <div id="mine" class="res-list"></div>
+        </section>
+    </main>
+</div>
+
+<div id="modal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <h3 id="modal-title"></h3>
+        <p id="modal-text"></p>
+        <div class="modal-actions" id="modal-actions"></div>
+    </div>
+</div>
+
+<div id="toast" class="toast" role="status"></div>
+<script src="js/app.js?v=10"></script>
+</body>
+</html>

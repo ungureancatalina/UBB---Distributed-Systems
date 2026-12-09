@@ -1,0 +1,10 @@
+<%-- sfarsitul comun al paginilor + confirmarea "Delete ...?" inainte de orice stergere --%>
+</main>
+<script>
+    // ask before every delete
+    document.querySelectorAll('form.confirm').forEach(f => f.addEventListener('submit', e => {
+        if (!confirm(f.dataset.confirm || 'Delete this record?')) e.preventDefault();
+    }));
+</script>
+</body>
+</html>

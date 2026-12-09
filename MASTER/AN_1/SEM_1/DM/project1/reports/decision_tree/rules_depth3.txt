@@ -1,0 +1,144 @@
+=== engagement_rate|all ===
+|--- log_channel_subscribers <= 12.8306
+|   |--- topic_politics <= 0.5000
+|   |   |--- topic_lifestyle_sociology <= 0.5000
+|   |   |   |--- value: [0.0319]
+|   |   |--- topic_lifestyle_sociology >  0.5000
+|   |   |   |--- value: [0.0538]
+|   |--- topic_politics >  0.5000
+|   |   |--- comments_disabled <= 0.5000
+|   |   |   |--- value: [0.0763]
+|   |   |--- comments_disabled >  0.5000
+|   |   |   |--- value: [0.0104]
+|--- log_channel_subscribers >  12.8306
+|   |--- age_days <= 62.5000
+|   |   |--- hashtags_in_title <= 1.5000
+|   |   |   |--- value: [0.0153]
+|   |   |--- hashtags_in_title >  1.5000
+|   |   |   |--- value: [0.0780]
+|   |--- age_days >  62.5000
+|   |   |--- topic_politics <= 0.5000
+|   |   |   |--- value: [0.0317]
+|   |   |--- topic_politics >  0.5000
+|   |   |   |--- value: [0.0523]
+
+=== engagement_rate|video_only ===
+|--- age_days <= 62.5000
+|   |--- log_description_length <= 3.6762
+|   |   |--- log_duration <= 6.2066
+|   |   |   |--- value: [0.0808]
+|   |   |--- log_duration >  6.2066
+|   |   |   |--- value: [0.0342]
+|   |--- log_description_length >  3.6762
+|   |   |--- topic_sport <= 0.5000
+|   |   |   |--- value: [0.0202]
+|   |   |--- topic_sport >  0.5000
+|   |   |   |--- value: [0.0087]
+|--- age_days >  62.5000
+|   |--- topic_politics <= 0.5000
+|   |   |--- topic_lifestyle_sociology <= 0.5000
+|   |   |   |--- value: [0.0304]
+|   |   |--- topic_lifestyle_sociology >  0.5000
+|   |   |   |--- value: [0.0444]
+|   |--- topic_politics >  0.5000
+|   |   |--- log_description_length <= 6.0580
+|   |   |   |--- value: [0.0909]
+|   |   |--- log_description_length >  6.0580
+|   |   |   |--- value: [0.0576]
+
+=== log_views|all ===
+|--- log_channel_avg_views <= 12.6567
+|   |--- log_channel_avg_views <= 10.9598
+|   |   |--- log_channel_avg_views <= 10.1908
+|   |   |   |--- value: [9.1572]
+|   |   |--- log_channel_avg_views >  10.1908
+|   |   |   |--- value: [10.3145]
+|   |--- log_channel_avg_views >  10.9598
+|   |   |--- log_channel_avg_views <= 11.7975
+|   |   |   |--- value: [11.0117]
+|   |   |--- log_channel_avg_views >  11.7975
+|   |   |   |--- value: [11.6761]
+|--- log_channel_avg_views >  12.6567
+|   |--- log_channel_avg_views <= 14.4518
+|   |   |--- log_channel_avg_views <= 13.2595
+|   |   |   |--- value: [12.4057]
+|   |   |--- log_channel_avg_views >  13.2595
+|   |   |   |--- value: [13.1134]
+|   |--- log_channel_avg_views >  14.4518
+|   |   |--- log_channel_subscribers <= 17.0831
+|   |   |   |--- value: [14.3186]
+|   |   |--- log_channel_subscribers >  17.0831
+|   |   |   |--- value: [16.5358]
+
+=== log_views|video_only ===
+|--- topic_action_adventure_game <= 0.5000
+|   |--- log_duration <= 6.2980
+|   |   |--- cat_music <= 0.5000
+|   |   |   |--- value: [10.7312]
+|   |   |--- cat_music >  0.5000
+|   |   |   |--- value: [13.5170]
+|   |--- log_duration >  6.2980
+|   |   |--- title_length <= 48.5000
+|   |   |   |--- value: [12.3235]
+|   |   |--- title_length >  48.5000
+|   |   |   |--- value: [11.6080]
+|--- topic_action_adventure_game >  0.5000
+|   |--- topic_strategy_video_game <= 0.5000
+|   |   |--- tags_count <= 0.5000
+|   |   |   |--- value: [12.4328]
+|   |   |--- tags_count >  0.5000
+|   |   |   |--- value: [13.4404]
+|   |--- topic_strategy_video_game >  0.5000
+|   |   |--- title_length <= 58.5000
+|   |   |   |--- value: [12.6891]
+|   |   |--- title_length >  58.5000
+|   |   |   |--- value: [11.4005]
+
+=== rel_log_views|all ===
+|--- age_days <= 62.5000
+|   |--- log_duration <= 6.2980
+|   |   |--- log_channel_video_count <= 9.3073
+|   |   |   |--- value: [0.3137]
+|   |   |--- log_channel_video_count >  9.3073
+|   |   |   |--- value: [0.0519]
+|   |--- log_duration >  6.2980
+|   |   |--- log_channel_avg_views <= 13.4181
+|   |   |   |--- value: [0.4069]
+|   |   |--- log_channel_avg_views >  13.4181
+|   |   |   |--- value: [0.1521]
+|--- age_days >  62.5000
+|   |--- log_duration <= 6.7862
+|   |   |--- cat_film_animation <= 0.5000
+|   |   |   |--- value: [-0.1038]
+|   |   |--- cat_film_animation >  0.5000
+|   |   |   |--- value: [0.5777]
+|   |--- log_duration >  6.7862
+|   |   |--- age_days <= 362.5000
+|   |   |   |--- value: [-0.0041]
+|   |   |--- age_days >  362.5000
+|   |   |   |--- value: [0.1046]
+
+=== rel_log_views|video_only ===
+|--- age_days <= 62.5000
+|   |--- log_duration <= 6.2980
+|   |   |--- title_uppercase_ratio <= 0.6457
+|   |   |   |--- value: [0.1464]
+|   |   |--- title_uppercase_ratio >  0.6457
+|   |   |   |--- value: [-0.4068]
+|   |--- log_duration >  6.2980
+|   |   |--- log_description_length <= 6.7587
+|   |   |   |--- value: [0.2890]
+|   |   |--- log_description_length >  6.7587
+|   |   |   |--- value: [0.4545]
+|--- age_days >  62.5000
+|   |--- log_duration <= 6.7862
+|   |   |--- cat_film_animation <= 0.5000
+|   |   |   |--- value: [-0.1038]
+|   |   |--- cat_film_animation >  0.5000
+|   |   |   |--- value: [0.5777]
+|   |--- log_duration >  6.7862
+|   |   |--- age_days <= 362.5000
+|   |   |   |--- value: [-0.0041]
+|   |   |--- age_days >  362.5000
+|   |   |   |--- value: [0.1046]
+

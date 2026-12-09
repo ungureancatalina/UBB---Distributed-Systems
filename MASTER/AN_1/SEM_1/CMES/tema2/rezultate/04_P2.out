@@ -1,0 +1,33 @@
+warning: for p.o. reduction to be valid the never claim must be stutter-invariant
+(never claims generated from LTL formulae are stutter-invariant)
+(Spin Version 6.5.1 -- 20 December 2019)
+	+ Partial Order Reduction
+Full statespace search for:
+	never claim         	+ (never_0)
+	assertion violations	+ (if within scope of claim)
+	acceptance   cycles 	+ (fairness disabled)
+	invalid end states	- (disabled by never claim)
+State-vector 44 byte, depth reached 68, ••• errors: 0 •••
+       60 states, stored (82 visited)
+       47 states, matched
+      129 transitions (= visited+matched)
+        1 atomic steps
+hash conflicts:         0 (resolved)
+Stats on memory usage (in Megabytes):
+    0.004	equivalent memory usage for states (stored*(State-vector + overhead))
+    0.287	actual memory usage for states
+  128.000	memory used for hash table (-w24)
+    0.534	memory used for DFS stack (-m10000)
+  128.730	total actual memory usage
+unreached in proctype SmartMeter
+	UBB_SmartEnergyMonitoring.pml:71, state 17, "-end-"
+	(1 of 17 states)
+unreached in proctype CentralMonitoringSystem
+	UBB_SmartEnergyMonitoring.pml:105, state 29, "-end-"
+	(1 of 29 states)
+unreached in init
+	(0 of 4 states)
+unreached in claim never_0
+	C:\CMES\Tema2\UBB_SmartEnergyMonitoring.ltl:11, state 13, "-end-"
+	(1 of 13 states)
+pan: elapsed time 0 seconds

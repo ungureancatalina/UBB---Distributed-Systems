@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="700" viewBox="0 0 1080 700" font-family="Segoe UI, Arial, sans-serif" font-size="12">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#333"/>
+    </marker>
+    <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto">
+      <path d="M0,0 L10,5 L0,10" fill="none" stroke="#333"/>
+    </marker>
+  </defs>
+  <rect width="1080" height="700" fill="#fff"/>
+
+  <!-- ===== package frames ===== -->
+  <rect x="10" y="10" width="350" height="680" rx="10" fill="#f4f8fe" stroke="#3a7bd5" stroke-width="1.5"/>
+  <text x="22" y="32" font-size="14" font-weight="700" fill="#2b5ea8">ro.tpjad.cafe.catalog  (Jetty)</text>
+  <rect x="370" y="10" width="360" height="680" rx="10" fill="#fdf5f3" stroke="#b3412f" stroke-width="1.5"/>
+  <text x="382" y="32" font-size="14" font-weight="700" fill="#8c2a1b">ro.tpjad.cafe.reservation  (WildFly)</text>
+  <rect x="740" y="10" width="330" height="680" rx="10" fill="#fef8f0" stroke="#d9822b" stroke-width="1.5"/>
+  <text x="752" y="32" font-size="14" font-weight="700" fill="#a85f15">ro.tpjad.cafe.gateway  (Tomcat)</text>
+
+  <!-- ===== CATALOG ===== -->
+  <g>
+    <rect x="25" y="48" width="320" height="58" fill="#fff" stroke="#333"/>
+    <text x="185" y="64" text-anchor="middle" font-size="11" fill="#666">«HttpServlet»</text>
+    <text x="185" y="80" text-anchor="middle" font-weight="700">GamesServlet</text>
+    <text x="35" y="98">doGet / doPost / doDelete (req, resp)</text>
+
+    <rect x="25" y="116" width="155" height="48" fill="#fff" stroke="#333"/>
+    <text x="102" y="134" text-anchor="middle" font-weight="700">RecommendServlet</text>
+    <text x="35" y="154">doGet(req, resp)</text>
+    <rect x="190" y="116" width="155" height="48" fill="#fff" stroke="#333"/>
+    <text x="267" y="134" text-anchor="middle" font-weight="700">HealthServlet</text>
+    <text x="200" y="154">doGet(req, resp)</text>
+
+    <rect x="25" y="200" width="320" height="170" fill="#fff" stroke="#333"/>
+    <text x="185" y="216" text-anchor="middle" font-size="11" fill="#666">«singleton»</text>
+    <text x="185" y="232" text-anchor="middle" font-weight="700">GameCatalog</text>
+    <line x1="25" y1="240" x2="345" y2="240" stroke="#333"/>
+    <text x="35" y="257">- games : Map&lt;Integer, Game&gt;</text>
+    <text x="35" y="273">- holds : Map&lt;Integer, Map&lt;String,String&gt;&gt;</text>
+    <line x1="25" y1="281" x2="345" y2="281" stroke="#333"/>
+    <text x="35" y="297">+ search(players, maxTime, difficulty, text)</text>
+    <text x="35" y="313">+ findById(id) : Optional&lt;Game&gt;</text>
+    <text x="35" y="329">+ availableCopies(game, slot) : int</text>
+    <text x="35" y="345">+ hold(gameId, slot, code) : int</text>
+    <text x="35" y="361">+ release(gameId, code) / recommend(...)</text>
+
+    <rect x="25" y="410" width="155" height="96" fill="#fff" stroke="#333"/>
+    <text x="102" y="428" text-anchor="middle" font-weight="700">Game</text>
+    <line x1="25" y1="436" x2="180" y2="436" stroke="#333"/>
+    <text x="35" y="452">id, name, category</text>
+    <text x="35" y="468">min/maxPlayers, playTime</text>
+    <text x="35" y="484">difficulty, copies</text>
+    <text x="35" y="500">+ supportsPlayers(n)</text>
+
+    <rect x="190" y="410" width="155" height="76" fill="#fff" stroke="#333"/>
+    <text x="267" y="428" text-anchor="middle" font-weight="700">Recommendation</text>
+    <line x1="190" y1="436" x2="345" y2="436" stroke="#333"/>
+    <text x="200" y="452">game : Game</text>
+    <text x="200" y="468">score : int</text>
+    <text x="200" y="482">reasons : List&lt;String&gt;</text>
+
+    <rect x="25" y="540" width="155" height="56" fill="#fff" stroke="#333"/>
+    <text x="102" y="556" text-anchor="middle" font-size="11" fill="#666">«enum»</text>
+    <text x="102" y="572" text-anchor="middle" font-weight="700">Difficulty</text>
+    <text x="35" y="589">EASY, MEDIUM, HARD</text>
+
+    <rect x="190" y="540" width="155" height="56" fill="#fff" stroke="#333"/>
+    <text x="267" y="556" text-anchor="middle" font-size="11" fill="#666">«Exception»</text>
+    <text x="267" y="572" text-anchor="middle" font-weight="700">CatalogException</text>
+    <text x="200" y="589">status : int</text>
+
+    <rect x="25" y="620" width="320" height="56" fill="#fff" stroke="#333"/>
+    <text x="185" y="638" text-anchor="middle" font-weight="700">Json (utilitar)</text>
+    <text x="35" y="656">write / error / readObject / intParam</text>
+
+    <line x1="185" y1="106" x2="185" y2="198" stroke="#333" marker-end="url(#o)"/>
+    <line x1="102" y1="370" x2="102" y2="408" stroke="#333" marker-end="url(#o)"/>
+    <line x1="267" y1="370" x2="267" y2="408" stroke="#333" marker-end="url(#o)"/>
+    <line x1="102" y1="506" x2="102" y2="538" stroke="#333" marker-end="url(#o)"/>
+  </g>
+
+  <!-- ===== RESERVATION ===== -->
+  <g>
+    <rect x="385" y="48" width="330" height="48" fill="#fff" stroke="#333"/>
+    <text x="550" y="66" text-anchor="middle" font-weight="700">ReservationsServlet</text>
+    <text x="395" y="86">doGet / doPost / doDelete (req, resp)</text>
+
+    <rect x="385" y="106" width="160" height="48" fill="#fff" stroke="#333"/>
+    <text x="465" y="124" text-anchor="middle" font-weight="700">TablesServlet</text>
+    <text x="395" y="144">doGet(req, resp)</text>
+    <rect x="555" y="106" width="160" height="48" fill="#fff" stroke="#333"/>
+    <text x="635" y="124" text-anchor="middle" font-weight="700">HealthServlet</text>
+    <text x="565" y="144">doGet(req, resp)</text>
+
+    <rect x="385" y="168" width="330" height="40" fill="#fff" stroke="#333"/>
+    <text x="550" y="184" text-anchor="middle" font-size="11" fill="#666">«ServletContextListener»</text>
+    <text x="550" y="200" text-anchor="middle" font-weight="700">AppContextListener</text>
+
+    <rect x="385" y="230" width="330" height="140" fill="#fff" stroke="#333"/>
+    <text x="550" y="248" text-anchor="middle" font-weight="700">ReservationService</text>
+    <line x1="385" y1="256" x2="715" y2="256" stroke="#333"/>
+    <text x="395" y="272">- tables : Map&lt;Integer, CafeTable&gt;</text>
+    <text x="395" y="288">- reservations : Map&lt;String, Reservation&gt;</text>
+    <line x1="385" y1="296" x2="715" y2="296" stroke="#333"/>
+    <text x="395" y="312">+ create(req) : Reservation</text>
+    <text x="395" y="328">+ cancel(code) : Reservation</text>
+    <text x="395" y="344">+ list(name) / find(code)</text>
+    <text x="395" y="360">+ tablesFor(date, slot)</text>
+
+    <rect x="385" y="400" width="330" height="96" fill="#fff" stroke="#333"/>
+    <text x="550" y="418" text-anchor="middle" font-weight="700">CatalogClient</text>
+    <line x1="385" y1="426" x2="715" y2="426" stroke="#333"/>
+    <text x="395" y="442">- baseUrl : String,  - http : HttpClient</text>
+    <text x="395" y="458">+ getGame(id) : Optional&lt;JsonObject&gt;</text>
+    <text x="395" y="474">+ hold(gameId, slotKey, code) : JsonObject</text>
+    <text x="395" y="490">+ release(gameId, code) : boolean</text>
+
+    <rect x="385" y="520" width="160" height="70" fill="#fff" stroke="#333"/>
+    <text x="465" y="538" text-anchor="middle" font-weight="700">Reservation</text>
+    <text x="395" y="556">code, customerName,</text>
+    <text x="395" y="572">date, slot, table, game</text>
+    <rect x="555" y="520" width="160" height="70" fill="#fff" stroke="#333"/>
+    <text x="635" y="538" text-anchor="middle" font-weight="700">ReservationRequest</text>
+    <text x="565" y="556">+ fromJson(o)</text>
+    <text x="565" y="572">(static factory)</text>
+
+    <rect x="385" y="606" width="160" height="70" fill="#fff" stroke="#333"/>
+    <text x="465" y="624" text-anchor="middle" font-weight="700">CafeTable</text>
+    <text x="395" y="642">id, name, seats</text>
+    <rect x="555" y="606" width="160" height="70" fill="#fff" stroke="#333"/>
+    <text x="635" y="622" text-anchor="middle" font-size="11" fill="#666">«Exception»</text>
+    <text x="635" y="638" text-anchor="middle" font-weight="700">ReservationException</text>
+    <text x="565" y="656">status : int</text>
+
+    <line x1="550" y1="208" x2="550" y2="228" stroke="#333" marker-end="url(#a)"/>
+    <line x1="550" y1="370" x2="550" y2="398" stroke="#333" marker-end="url(#o)"/>
+    <line x1="465" y1="496" x2="465" y2="518" stroke="#333" stroke-dasharray="4 3" marker-end="url(#o)"/>
+  </g>
+
+  <!-- ===== GATEWAY ===== -->
+  <g>
+    <rect x="755" y="48" width="300" height="70" fill="#fff" stroke="#333"/>
+    <text x="905" y="66" text-anchor="middle" font-size="11" fill="#666">«ServletContextListener»</text>
+    <text x="905" y="82" text-anchor="middle" font-weight="700">GatewayContextListener</text>
+    <text x="765" y="100">+ upstreams(ctx) : Map&lt;String, Upstream&gt;</text>
+    <text x="765" y="114">+ httpClient(ctx) : HttpClient</text>
+
+    <rect x="755" y="150" width="300" height="80" fill="#fff" stroke="#333"/>
+    <text x="905" y="168" text-anchor="middle" font-weight="700">Upstream</text>
+    <line x1="755" y1="176" x2="1055" y2="176" stroke="#333"/>
+    <text x="765" y="192">route, service, container, baseUrl</text>
+    <text x="765" y="208">"catalog" → Jetty</text>
+    <text x="765" y="224">"booking" → WildFly</text>
+
+    <rect x="755" y="270" width="300" height="64" fill="#fff" stroke="#333"/>
+    <text x="905" y="288" text-anchor="middle" font-weight="700">ProxyServlet  (/api/*)</text>
+    <text x="765" y="306">service(req, resp)</text>
+    <text x="765" y="324">→ GET / POST / DELETE redirecționate</text>
+
+    <rect x="755" y="350" width="300" height="56" fill="#fff" stroke="#333"/>
+    <text x="905" y="368" text-anchor="middle" font-weight="700">StatusServlet  (/api/status)</text>
+    <text x="765" y="390">doGet(req, resp) → probe(...)</text>
+
+    <rect x="755" y="440" width="300" height="100" fill="#fff" stroke="#333" stroke-dasharray="5 3"/>
+    <text x="905" y="460" text-anchor="middle" font-weight="700">UI (index.html + app.js)</text>
+    <text x="765" y="480">api(method, path, body)</text>
+    <text x="765" y="496">loadGames(), refreshBooking()</text>
+    <text x="765" y="512">loadMine(), loadStatus()</text>
+    <text x="765" y="528">showTab(name)</text>
+
+    <line x1="905" y1="118" x2="905" y2="148" stroke="#333" marker-end="url(#o)"/>
+    <line x1="905" y1="268" x2="905" y2="232" stroke="#333" stroke-dasharray="4 3" marker-end="url(#o)"/>
+    <line x1="905" y1="438" x2="905" y2="408" stroke="#333" stroke-dasharray="4 3" marker-end="url(#a)"/>
+  </g>
+
+  <!-- cross-service HTTP -->
+  <path d="M385,450 C362,450 362,77 347,77" fill="none" stroke="#3a7bd5" stroke-width="2" stroke-dasharray="7 4" marker-end="url(#a)"/>
+  <text x="195" y="190" font-size="11" fill="#2b5ea8">HTTP de la CatalogClient ▸</text>
+  <text x="755" y="600" font-size="12" fill="#555">ProxyServlet → GamesServlet / RecommendServlet</text>
+  <text x="755" y="618" font-size="12" fill="#555">ProxyServlet → ReservationsServlet / TablesServlet</text>
+  <text x="755" y="636" font-size="12" fill="#555">(apeluri HTTP prin java.net.http.HttpClient)</text>
+  <text x="755" y="664" font-size="11" fill="#777">—▷ asociere / folosește   - - ▷ dependență</text>
+</svg>

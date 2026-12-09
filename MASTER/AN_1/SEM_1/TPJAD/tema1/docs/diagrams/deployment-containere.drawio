@@ -1,0 +1,50 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="deployment" name="Containere">
+    <mxGraphModel dx="1100" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1000" pageHeight="460" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="browser" value="Browser" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.1;size=10;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="10" y="170" width="110" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="docker" value="Docker" style="rounded=0;whiteSpace=wrap;html=1;dashed=1;fillColor=none;verticalAlign=top;align=left;spacingLeft=8;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="210" y="20" width="770" height="420" as="geometry" />
+        </mxCell>
+
+        <mxCell id="tomcat" value="&lt;b&gt;Tomcat&lt;/b&gt; :8081&lt;br&gt;cafe.war" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.1;size=10;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="240" y="160" width="160" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="jetty" value="&lt;b&gt;Jetty&lt;/b&gt; :8082&lt;br&gt;catalog.war" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.1;size=10;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="520" y="60" width="160" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="wildfly" value="&lt;b&gt;WildFly&lt;/b&gt; :8083&lt;br&gt;reservations.war" style="shape=cube;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;darkOpacity=0.05;darkOpacity2=0.1;size=10;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="520" y="290" width="160" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="db" value="&lt;b&gt;PostgreSQL&lt;/b&gt; :5433&lt;br&gt;rollplay" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=12;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="800" y="160" width="140" height="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e1" value="HTTP" style="endArrow=open;endSize=8;html=1;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="browser" target="tomcat">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="HTTP / JSON" style="endArrow=open;endSize=8;html=1;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="tomcat" target="jetty">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="HTTP / JSON" style="endArrow=open;endSize=8;html=1;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="tomcat" target="wildfly">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="HTTP / JSON" style="endArrow=open;endSize=8;html=1;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="wildfly" target="jetty">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="JDBC" style="endArrow=open;endSize=8;html=1;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="jetty" target="db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="JDBC" style="endArrow=open;endSize=8;html=1;fontSize=12;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="wildfly" target="db">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

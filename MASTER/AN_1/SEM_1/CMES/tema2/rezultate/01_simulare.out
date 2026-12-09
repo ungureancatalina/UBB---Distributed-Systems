@@ -1,0 +1,246 @@
+  0:	proc  - (:root:) creates proc  0 (:init:)
+Starting SmartMeter with pid 1
+  1:	proc  0 (:init::1) creates proc  1 (SmartMeter)
+0 :init ini run SmartMeter 
+Starting CentralMonitoringSystem with pid 2
+  2:	proc  0 (:init::1) creates proc  2 (CentralMonitoringSystem)
+0 :init ini run CentralMon 
+2 Centr 1)  values: 1!conf 
+2 Centr 1)  cms_to_sm!conf 
+Process Statement          cms_to_sm  
+1 Smart 1)  values: 1?conf [configure 
+1 Smart 1)  cms_to_sm?conf [configure 
+CMS: configureMeter sent.
+2 Centr 1)  printf('CMS: c            
+SM : configureMeter received, configuring the meter...
+1 Smart 1)  printf('SM : c            
+1 Smart 1)  meterConfigure            
+Process Statement          cms_to_sm  meterConfi 
+1 Smart 1)  values: 2!conf            1          
+1 Smart 1)  sm_to_cms!conf            1          
+Process Statement          cms_to_sm  meterConfi sm_to_cms  
+2 Centr 1)  values: 2?conf            1          [configura 
+2 Centr 1)  sm_to_cms?conf            1          [configura 
+SM : configurationAck sent.
+1 Smart 1)  printf('SM : c            1                     
+2 Centr 1)  ackReceived =             1                     
+CMS: configurationAck received, the meter is configured.
+Process Statement          ackReceive cms_to_sm  meterConfi sm_to_cms  
+2 Centr 1)  printf('CMS: c 1                     1                     
+Process Statement          ackReceive cms_to_sm  meterConfi readingReq sm_to_cms  
+2 Centr 1)  reportReceived 1                     1          1                     
+2 Centr 1)  values: 1!requ 1                     1          1                     
+2 Centr 1)  cms_to_sm!requ 1                     1          1                     
+CMS: requestReading sent.
+2 Centr 1)  printf('CMS: r 1          [requestRe 1          1                     
+1 Smart 1)  values: 1?requ 1          [requestRe 1          1                     
+1 Smart 1)  cms_to_sm?requ 1          [requestRe 1          1                     
+SM : requestReading received, measuring...
+1 Smart 1)  printf('SM : r 1                     1          1                     
+1 Smart 1)  values: 2!read 1                     1          1                     
+1 Smart 1)  sm_to_cms!read 1                     1          1                     
+SM : readingReport(HIGH) sent.
+1 Smart 1)  printf('SM : r 1                     1          1          [readingRe 
+2 Centr 1)  values: 2?read 1                     1          1          [readingRe 
+2 Centr 1)  sm_to_cms?read 1                     1          1          [readingRe 
+Process Statement          CentralMon ackReceive cms_to_sm  meterConfi readingReq sm_to_cms  
+2 Centr 1)  value==HIGH    HIGH       1                     1          1                     
+Process Statement          CentralMon ackReceive cms_to_sm  lastReadin meterConfi readingReq reportRece sm_to_cms  
+2 Centr 1)  alert = 1      HIGH       1                     HIGH       1          1          1                     
+CMS: readingReport(HIGH) received -> ALERT activated.
+Process Statement          CentralMon ackReceive alert      cms_to_sm  lastReadin meterConfi readingReq reportRece sm_to_cms  
+2 Centr 1)  printf('CMS: r HIGH       1          1                     HIGH       1          1          1                     
+2 Centr 1)  reportReceived HIGH       1          1                     HIGH       1          1          1                     
+2 Centr 1)  values: 1!requ HIGH       1          1                     HIGH       1          1          0                     
+2 Centr 1)  cms_to_sm!requ HIGH       1          1                     HIGH       1          1          0                     
+1 Smart 1)  values: 1?requ HIGH       1          1          [requestRe HIGH       1          1          0                     
+1 Smart 1)  cms_to_sm?requ HIGH       1          1          [requestRe HIGH       1          1          0                     
+SM : requestReading received, measuring...
+1 Smart 1)  printf('SM : r HIGH       1          1                     HIGH       1          1          0                     
+1 Smart 1)  values: 2!read HIGH       1          1                     HIGH       1          1          0                     
+1 Smart 1)  sm_to_cms!read HIGH       1          1                     HIGH       1          1          0                     
+CMS: requestReading sent.
+2 Centr 1)  printf('CMS: r HIGH       1          1                     HIGH       1          1          0          [readingRe 
+2 Centr 1)  values: 2?read HIGH       1          1                     HIGH       1          1          0          [readingRe 
+2 Centr 1)  sm_to_cms?read HIGH       1          1                     HIGH       1          1          0          [readingRe 
+SM : readingReport(NORMAL) sent.
+1 Smart 1)  printf('SM : r NORMAL     1          1                     HIGH       1          1          0                     
+2 Centr 1)  else           NORMAL     1          1                     HIGH       1          1          0                     
+2 Centr 1)  alert = 0      NORMAL     1          1                     NORMAL     1          1          1                     
+CMS: readingReport(NORMAL) received -> no alert.
+2 Centr 1)  printf('CMS: r NORMAL     1          0                     NORMAL     1          1          1                     
+2 Centr 1)  reportReceived NORMAL     1          0                     NORMAL     1          1          1                     
+2 Centr 1)  values: 1!requ NORMAL     1          0                     NORMAL     1          1          0                     
+2 Centr 1)  cms_to_sm!requ NORMAL     1          0                     NORMAL     1          1          0                     
+CMS: requestReading sent.
+2 Centr 1)  printf('CMS: r NORMAL     1          0          [requestRe NORMAL     1          1          0                     
+Process Statement          CentralMon ackReceive alert      cms_to_sm  lastReadin meterConfi readingReq reportRece sm_to_cms  
+1 Smart 1)  values: 1?requ NORMAL     1          0          [requestRe NORMAL     1          1          0                     
+1 Smart 1)  cms_to_sm?requ NORMAL     1          0          [requestRe NORMAL     1          1          0                     
+SM : requestReading received, measuring...
+1 Smart 1)  printf('SM : r NORMAL     1          0                     NORMAL     1          1          0                     
+1 Smart 1)  values: 2!read NORMAL     1          0                     NORMAL     1          1          0                     
+1 Smart 1)  sm_to_cms!read NORMAL     1          0                     NORMAL     1          1          0                     
+2 Centr 1)  values: 2?read NORMAL     1          0                     NORMAL     1          1          0          [readingRe 
+2 Centr 1)  sm_to_cms?read NORMAL     1          0                     NORMAL     1          1          0          [readingRe 
+2 Centr 1)  else           NORMAL     1          0                     NORMAL     1          1          0                     
+SM : readingReport(NORMAL) sent.
+1 Smart 1)  printf('SM : r NORMAL     1          0                     NORMAL     1          1          0                     
+2 Centr 1)  alert = 0      NORMAL     1          0                     NORMAL     1          1          1                     
+CMS: readingReport(NORMAL) received -> no alert.
+2 Centr 1)  printf('CMS: r NORMAL     1          0                     NORMAL     1          1          1                     
+2 Centr 1)  reportReceived NORMAL     1          0                     NORMAL     1          1          1                     
+2 Centr 1)  values: 1!requ NORMAL     1          0                     NORMAL     1          1          0                     
+2 Centr 1)  cms_to_sm!requ NORMAL     1          0                     NORMAL     1          1          0                     
+CMS: requestReading sent.
+2 Centr 1)  printf('CMS: r NORMAL     1          0          [requestRe NORMAL     1          1          0                     
+1 Smart 1)  values: 1?requ NORMAL     1          0          [requestRe NORMAL     1          1          0                     
+1 Smart 1)  cms_to_sm?requ NORMAL     1          0          [requestRe NORMAL     1          1          0                     
+SM : requestReading received, measuring...
+1 Smart 1)  printf('SM : r NORMAL     1          0                     NORMAL     1          1          0                     
+1 Smart 1)  values: 2!read NORMAL     1          0                     NORMAL     1          1          0                     
+1 Smart 1)  sm_to_cms!read NORMAL     1          0                     NORMAL     1          1          0                     
+SM : readingReport(HIGH) sent.
+Process Statement          CentralMon ackReceive alert      cms_to_sm  lastReadin meterConfi readingReq reportRece sm_to_cms  
+1 Smart 1)  printf('SM : r NORMAL     1          0                     NORMAL     1          1          0          [readingRe 
+2 Centr 1)  values: 2?read NORMAL     1          0                     NORMAL     1          1          0          [readingRe 
+2 Centr 1)  sm_to_cms?read NORMAL     1          0                     NORMAL     1          1          0          [readingRe 
+2 Centr 1)  value==HIGH    HIGH       1          0                     NORMAL     1          1          0                     
+2 Centr 1)  alert = 1      HIGH       1          0                     HIGH       1          1          1                     
+CMS: readingReport(HIGH) received -> ALERT activated.
+2 Centr 1)  printf('CMS: r HIGH       1          1                     HIGH       1          1          1                     
+2 Centr 1)  reportReceived HIGH       1          1                     HIGH       1          1          1                     
+2 Centr 1)  values: 1!requ HIGH       1          1                     HIGH       1          1          0                     
+2 Centr 1)  cms_to_sm!requ HIGH       1          1                     HIGH       1          1          0                     
+1 Smart 1)  values: 1?requ HIGH       1          1          [requestRe HIGH       1          1          0                     
+1 Smart 1)  cms_to_sm?requ HIGH       1          1          [requestRe HIGH       1          1          0                     
+CMS: requestReading sent.
+2 Centr 1)  printf('CMS: r HIGH       1          1                     HIGH       1          1          0                     
+SM : requestReading received, measuring...
+1 Smart 1)  printf('SM : r HIGH       1          1                     HIGH       1          1          0                     
+1 Smart 1)  values: 2!read HIGH       1          1                     HIGH       1          1          0                     
+1 Smart 1)  sm_to_cms!read HIGH       1          1                     HIGH       1          1          0                     
+SM : readingReport(NORMAL) sent.
+1 Smart 1)  printf('SM : r HIGH       1          1                     HIGH       1          1          0          [readingRe 
+2 Centr 1)  values: 2?read HIGH       1          1                     HIGH       1          1          0          [readingRe 
+2 Centr 1)  sm_to_cms?read HIGH       1          1                     HIGH       1          1          0          [readingRe 
+2 Centr 1)  else           NORMAL     1          1                     HIGH       1          1          0                     
+2 Centr 1)  alert = 0      NORMAL     1          1                     NORMAL     1          1          1                     
+CMS: readingReport(NORMAL) received -> no alert.
+Process Statement          CentralMon ackReceive alert      cms_to_sm  lastReadin meterConfi readingReq reportRece sm_to_cms  
+2 Centr 1)  printf('CMS: r NORMAL     1          0                     NORMAL     1          1          1                     
+2 Centr 1)  reportReceived NORMAL     1          0                     NORMAL     1          1          1                     
+2 Centr 1)  values: 1!requ NORMAL     1          0                     NORMAL     1          1          0                     
+2 Centr 1)  cms_to_sm!requ NORMAL     1          0                     NORMAL     1          1          0                     
+1 Smart 1)  values: 1?requ NORMAL     1          0          [requestRe NORMAL     1          1          0                     
+1 Smart 1)  cms_to_sm?requ NORMAL     1          0          [requestRe NORMAL     1          1          0                     
+SM : requestReading received, measuring...
+1 Smart 1)  printf('SM : r NORMAL     1          0                     NORMAL     1          1          0                     
+CMS: requestReading sent.
+2 Centr 1)  printf('CMS: r NORMAL     1          0                     NORMAL     1          1          0                     
+1 Smart 1)  values: 2!read NORMAL     1          0                     NORMAL     1          1          0                     
+1 Smart 1)  sm_to_cms!read NORMAL     1          0                     NORMAL     1          1          0                     
+2 Centr 1)  values: 2?read NORMAL     1          0                     NORMAL     1          1          0          [readingRe 
+2 Centr 1)  sm_to_cms?read NORMAL     1          0                     NORMAL     1          1          0          [readingRe 
+SM : readingReport(NORMAL) sent.
+1 Smart 1)  printf('SM : r NORMAL     1          0                     NORMAL     1          1          0                     
+2 Centr 1)  else           NORMAL     1          0                     NORMAL     1          1          0                     
+2 Centr 1)  alert = 0      NORMAL     1          0                     NORMAL     1          1          1                     
+CMS: readingReport(NORMAL) received -> no alert.
+2 Centr 1)  printf('CMS: r NORMAL     1          0                     NORMAL     1          1          1                     
+2 Centr 1)  reportReceived NORMAL     1          0                     NORMAL     1          1          1                     
+2 Centr 1)  values: 1!requ NORMAL     1          0                     NORMAL     1          1          0                     
+2 Centr 1)  cms_to_sm!requ NORMAL     1          0                     NORMAL     1          1          0                     
+1 Smart 1)  values: 1?requ NORMAL     1          0          [requestRe NORMAL     1          1          0                     
+Process Statement          CentralMon ackReceive alert      cms_to_sm  lastReadin meterConfi readingReq reportRece sm_to_cms  
+1 Smart 1)  cms_to_sm?requ NORMAL     1          0          [requestRe NORMAL     1          1          0                     
+CMS: requestReading sent.
+2 Centr 1)  printf('CMS: r NORMAL     1          0                     NORMAL     1          1          0                     
+SM : requestReading received, measuring...
+1 Smart 1)  printf('SM : r NORMAL     1          0                     NORMAL     1          1          0                     
+1 Smart 1)  values: 2!read NORMAL     1          0                     NORMAL     1          1          0                     
+1 Smart 1)  sm_to_cms!read NORMAL     1          0                     NORMAL     1          1          0                     
+SM : readingReport(HIGH) sent.
+1 Smart 1)  printf('SM : r NORMAL     1          0                     NORMAL     1          1          0          [readingRe 
+2 Centr 1)  values: 2?read NORMAL     1          0                     NORMAL     1          1          0          [readingRe 
+2 Centr 1)  sm_to_cms?read NORMAL     1          0                     NORMAL     1          1          0          [readingRe 
+2 Centr 1)  value==HIGH    HIGH       1          0                     NORMAL     1          1          0                     
+2 Centr 1)  alert = 1      HIGH       1          0                     HIGH       1          1          1                     
+CMS: readingReport(HIGH) received -> ALERT activated.
+2 Centr 1)  printf('CMS: r HIGH       1          1                     HIGH       1          1          1                     
+2 Centr 1)  reportReceived HIGH       1          1                     HIGH       1          1          1                     
+2 Centr 1)  values: 1!requ HIGH       1          1                     HIGH       1          1          0                     
+2 Centr 1)  cms_to_sm!requ HIGH       1          1                     HIGH       1          1          0                     
+CMS: requestReading sent.
+2 Centr 1)  printf('CMS: r HIGH       1          1          [requestRe HIGH       1          1          0                     
+1 Smart 1)  values: 1?requ HIGH       1          1          [requestRe HIGH       1          1          0                     
+1 Smart 1)  cms_to_sm?requ HIGH       1          1          [requestRe HIGH       1          1          0                     
+SM : requestReading received, measuring...
+1 Smart 1)  printf('SM : r HIGH       1          1                     HIGH       1          1          0                     
+1 Smart 1)  values: 2!read HIGH       1          1                     HIGH       1          1          0                     
+1 Smart 1)  sm_to_cms!read HIGH       1          1                     HIGH       1          1          0                     
+Process Statement          CentralMon ackReceive alert      cms_to_sm  lastReadin meterConfi readingReq reportRece sm_to_cms  
+2 Centr 1)  values: 2?read HIGH       1          1                     HIGH       1          1          0          [readingRe 
+2 Centr 1)  sm_to_cms?read HIGH       1          1                     HIGH       1          1          0          [readingRe 
+SM : readingReport(NORMAL) sent.
+1 Smart 1)  printf('SM : r NORMAL     1          1                     HIGH       1          1          0                     
+2 Centr 1)  else           NORMAL     1          1                     HIGH       1          1          0                     
+2 Centr 1)  alert = 0      NORMAL     1          1                     NORMAL     1          1          1                     
+CMS: readingReport(NORMAL) received -> no alert.
+2 Centr 1)  printf('CMS: r NORMAL     1          0                     NORMAL     1          1          1                     
+2 Centr 1)  reportReceived NORMAL     1          0                     NORMAL     1          1          1                     
+2 Centr 1)  values: 1!requ NORMAL     1          0                     NORMAL     1          1          0                     
+2 Centr 1)  cms_to_sm!requ NORMAL     1          0                     NORMAL     1          1          0                     
+CMS: requestReading sent.
+2 Centr 1)  printf('CMS: r NORMAL     1          0          [requestRe NORMAL     1          1          0                     
+1 Smart 1)  values: 1?requ NORMAL     1          0          [requestRe NORMAL     1          1          0                     
+1 Smart 1)  cms_to_sm?requ NORMAL     1          0          [requestRe NORMAL     1          1          0                     
+SM : requestReading received, measuring...
+1 Smart 1)  printf('SM : r NORMAL     1          0                     NORMAL     1          1          0                     
+1 Smart 1)  values: 2!read NORMAL     1          0                     NORMAL     1          1          0                     
+1 Smart 1)  sm_to_cms!read NORMAL     1          0                     NORMAL     1          1          0                     
+2 Centr 1)  values: 2?read NORMAL     1          0                     NORMAL     1          1          0          [readingRe 
+2 Centr 1)  sm_to_cms?read NORMAL     1          0                     NORMAL     1          1          0          [readingRe 
+2 Centr 1)  else           NORMAL     1          0                     NORMAL     1          1          0                     
+SM : readingReport(NORMAL) sent.
+1 Smart 1)  printf('SM : r NORMAL     1          0                     NORMAL     1          1          0                     
+2 Centr 1)  alert = 0      NORMAL     1          0                     NORMAL     1          1          1                     
+CMS: readingReport(NORMAL) received -> no alert.
+Process Statement          CentralMon ackReceive alert      cms_to_sm  lastReadin meterConfi readingReq reportRece sm_to_cms  
+2 Centr 1)  printf('CMS: r NORMAL     1          0                     NORMAL     1          1          1                     
+2 Centr 1)  reportReceived NORMAL     1          0                     NORMAL     1          1          1                     
+2 Centr 1)  values: 1!requ NORMAL     1          0                     NORMAL     1          1          0                     
+2 Centr 1)  cms_to_sm!requ NORMAL     1          0                     NORMAL     1          1          0                     
+1 Smart 1)  values: 1?requ NORMAL     1          0          [requestRe NORMAL     1          1          0                     
+1 Smart 1)  cms_to_sm?requ NORMAL     1          0          [requestRe NORMAL     1          1          0                     
+CMS: requestReading sent.
+2 Centr 1)  printf('CMS: r NORMAL     1          0                     NORMAL     1          1          0                     
+SM : requestReading received, measuring...
+1 Smart 1)  printf('SM : r NORMAL     1          0                     NORMAL     1          1          0                     
+1 Smart 1)  values: 2!read NORMAL     1          0                     NORMAL     1          1          0                     
+1 Smart 1)  sm_to_cms!read NORMAL     1          0                     NORMAL     1          1          0                     
+SM : readingReport(NORMAL) sent.
+1 Smart 1)  printf('SM : r NORMAL     1          0                     NORMAL     1          1          0          [readingRe 
+2 Centr 1)  values: 2?read NORMAL     1          0                     NORMAL     1          1          0          [readingRe 
+2 Centr 1)  sm_to_cms?read NORMAL     1          0                     NORMAL     1          1          0          [readingRe 
+2 Centr 1)  else           NORMAL     1          0                     NORMAL     1          1          0                     
+2 Centr 1)  alert = 0      NORMAL     1          0                     NORMAL     1          1          1                     
+CMS: readingReport(NORMAL) received -> no alert.
+2 Centr 1)  printf('CMS: r NORMAL     1          0                     NORMAL     1          1          1                     
+2 Centr 1)  reportReceived NORMAL     1          0                     NORMAL     1          1          1                     
+2 Centr 1)  values: 1!requ NORMAL     1          0                     NORMAL     1          1          0                     
+2 Centr 1)  cms_to_sm!requ NORMAL     1          0                     NORMAL     1          1          0                     
+CMS: requestReading sent.
+2 Centr 1)  printf('CMS: r NORMAL     1          0          [requestRe NORMAL     1          1          0                     
+Process Statement          CentralMon ackReceive alert      cms_to_sm  lastReadin meterConfi readingReq reportRece sm_to_cms  
+1 Smart 1)  values: 1?requ NORMAL     1          0          [requestRe NORMAL     1          1          0                     
+1 Smart 1)  cms_to_sm?requ NORMAL     1          0          [requestRe NORMAL     1          1          0                     
+SM : requestReading received, measuring...
+1 Smart 1)  printf('SM : r NORMAL     1          0                     NORMAL     1          1          0                     
+-------------
+depth-limit (-u200 steps) reached
+#processes: 3
+200:	proc  2 (CentralMonitoringSystem:1) UBB_SmartEnergyMonitoring.pml:92 (state 11)
+200:	proc  1 (SmartMeter:1) UBB_SmartEnergyMonitoring.pml:64 (state 12)
+200:	proc  0 (:init::1) UBB_SmartEnergyMonitoring.pml:113 (state 4)
+3 processes created

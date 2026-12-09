@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0">
+
+    <display-name>Dice &amp; Coffee - Catalog Service (Jetty)</display-name>
+
+    <!-- Defaults for a local run (PostgreSQL container published on port 5433).
+         Overridden by -Ddb.url=... or the DB_URL / DB_USER / DB_PASSWORD environment variables (Docker). -->
+    <context-param>
+        <param-name>db.url</param-name>
+        <param-value>jdbc:postgresql://localhost:5433/rollplay</param-value>
+    </context-param>
+    <context-param>
+        <param-name>db.user</param-name>
+        <param-value>rollplay</param-value>
+    </context-param>
+    <context-param>
+        <param-name>db.password</param-name>
+        <param-value>rollplay</param-value>
+    </context-param>
+
+    <listener>
+        <listener-class>ro.tpjad.cafe.catalog.config.CatalogContextListener</listener-class>
+    </listener>
+
+    <servlet>
+        <servlet-name>games</servlet-name>
+        <servlet-class>ro.tpjad.cafe.catalog.controller.GameController</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>games</servlet-name>
+        <url-pattern>/api/games/*</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>recommend</servlet-name>
+        <servlet-class>ro.tpjad.cafe.catalog.controller.RecommendationController</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>recommend</servlet-name>
+        <url-pattern>/api/recommend</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>health</servlet-name>
+        <servlet-class>ro.tpjad.cafe.catalog.controller.HealthController</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>health</servlet-name>
+        <url-pattern>/api/health</url-pattern>
+    </servlet-mapping>
+</web-app>

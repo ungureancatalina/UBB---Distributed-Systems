@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<title>Arhitectura - Tema 2</title>
+<style>
+    body { margin: 0; background: #fff; }
+    svg { display: block; font-family: Helvetica, Arial, sans-serif; font-size: 11px; }
+    .box { fill: #f5f5f5; stroke: #666; stroke-width: 1; }
+    .db { fill: #f5f5f5; stroke: #666; stroke-width: 1; }
+    .ln { stroke: #333; stroke-width: 1; fill: none; marker-end: url(#a); }
+    .b { font-weight: bold; }
+    .lbl { font-size: 10px; }
+</style>
+</head>
+<body>
+<svg width="820" height="330" viewBox="0 0 820 330" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+        <marker id="a" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker>
+    </defs>
+
+    <!-- Docker -->
+    <rect x="170" y="10" width="640" height="310" fill="none" stroke="#666" stroke-dasharray="4 3"/>
+    <text x="178" y="26">Docker</text>
+
+    <!-- browser -->
+    <rect x="15" y="140" width="90" height="40" class="box"/>
+    <text x="60" y="164" text-anchor="middle">Browser</text>
+    <path d="M105 160 L218 160" class="ln"/>
+    <rect x="136" y="153" width="44" height="14" fill="#fff"/>
+    <text x="158" y="164" text-anchor="middle" class="lbl">HTTP</text>
+
+    <!-- wildfly -->
+    <rect x="220" y="100" width="210" height="120" class="box"/>
+    <text x="325" y="124" text-anchor="middle"><tspan class="b">WildFly</tspan> :8090</text>
+    <text x="325" y="140" text-anchor="middle">dicecoffee.war</text>
+    <line x1="235" y1="150" x2="415" y2="150" stroke="#999"/>
+    <text x="325" y="168" text-anchor="middle">controller: servleturi + JSP</text>
+    <text x="325" y="186" text-anchor="middle">service: GameService, MemberService,</text>
+    <text x="325" y="200" text-anchor="middle">ReservationService (EJB)</text>
+    <text x="325" y="214" text-anchor="middle">repository: EJB + JPA (EntityManager)</text>
+
+    <!-- links -->
+    <path d="M430 130 L608 70" class="ln"/>
+    <path d="M430 160 L608 160" class="ln"/>
+    <path d="M430 190 L608 250" class="ln"/>
+    <rect x="472" y="106" width="92" height="14" fill="#fff"/>
+    <text x="518" y="117" text-anchor="middle" class="lbl">JDBC (GamesDS)</text>
+    <rect x="470" y="153" width="100" height="14" fill="#fff"/>
+    <text x="520" y="164" text-anchor="middle" class="lbl">JDBC (MembersDS)</text>
+    <rect x="460" y="203" width="120" height="14" fill="#fff"/>
+    <text x="520" y="214" text-anchor="middle" class="lbl">JDBC (ReservationsDS)</text>
+
+    <!-- databases (cylinders) -->
+    <g transform="translate(610,40)">
+        <path d="M0 8 L0 52 A80 8 0 0 0 160 52 L160 8" class="db"/>
+        <ellipse cx="80" cy="8" rx="80" ry="8" class="db"/>
+        <text x="80" y="32" text-anchor="middle"><tspan class="b">PostgreSQL</tspan> :5434</text>
+        <text x="80" y="48" text-anchor="middle">dicecoffee · games</text>
+    </g>
+    <g transform="translate(610,130)">
+        <path d="M0 8 L0 52 A80 8 0 0 0 160 52 L160 8" class="db"/>
+        <ellipse cx="80" cy="8" rx="80" ry="8" class="db"/>
+        <text x="80" y="32" text-anchor="middle"><tspan class="b">SQL Server</tspan> :1435</text>
+        <text x="80" y="48" text-anchor="middle">dicecoffee · members</text>
+    </g>
+    <g transform="translate(610,220)">
+        <path d="M0 8 L0 52 A80 8 0 0 0 160 52 L160 8" class="db"/>
+        <ellipse cx="80" cy="8" rx="80" ry="8" class="db"/>
+        <text x="80" y="32" text-anchor="middle"><tspan class="b">Oracle</tspan> :1522</text>
+        <text x="80" y="48" text-anchor="middle">FREEPDB1 · reservations</text>
+    </g>
+</svg>
+</body>
+</html>

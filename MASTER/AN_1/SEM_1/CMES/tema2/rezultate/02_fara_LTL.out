@@ -1,0 +1,28 @@
+(Spin Version 6.5.1 -- 20 December 2019)
+	+ Partial Order Reduction
+Full statespace search for:
+	never claim         	- (none specified)
+	assertion violations	+
+	cycle checks       	- (disabled by -DSAFETY)
+	invalid end states	+
+State-vector 32 byte, depth reached 33, ••• errors: 0 •••
+       37 states, stored
+        4 states, matched
+       41 transitions (= stored+matched)
+        1 atomic steps
+hash conflicts:         0 (resolved)
+Stats on memory usage (in Megabytes):
+    0.002	equivalent memory usage for states (stored*(State-vector + overhead))
+    0.288	actual memory usage for states
+  128.000	memory used for hash table (-w24)
+    0.534	memory used for DFS stack (-m10000)
+  128.730	total actual memory usage
+unreached in proctype SmartMeter
+	UBB_SmartEnergyMonitoring.pml:71, state 17, "-end-"
+	(1 of 17 states)
+unreached in proctype CentralMonitoringSystem
+	UBB_SmartEnergyMonitoring.pml:105, state 29, "-end-"
+	(1 of 29 states)
+unreached in init
+	(0 of 4 states)
+pan: elapsed time 0 seconds

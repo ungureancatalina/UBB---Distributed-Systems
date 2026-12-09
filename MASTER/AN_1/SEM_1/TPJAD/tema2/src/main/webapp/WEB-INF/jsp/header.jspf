@@ -1,0 +1,30 @@
+<%-- antetul comun al tuturor paginilor: meniul si mesajele verde/rosu (flash) puse de FormUtil.
+     pagina care il include seteaza inainte pageName si pageTitle --%>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dice &amp; Coffee - <c:out value="${pageTitle}"/></title>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/style.css?v=5">
+</head>
+<body>
+<header class="topbar">
+    <div class="container topbar-inner">
+        <a class="brand" href="${pageContext.request.contextPath}/">
+            <span class="brand-name">Dice &amp; Coffee</span>
+            <span class="brand-sub">Board game café · admin</span>
+        </a>
+    </div>
+    <nav class="container tabs">
+        <a class="tab ${pageName == 'games' ? 'active' : ''}" href="${pageContext.request.contextPath}/games">
+            Games</a>
+        <a class="tab ${pageName == 'members' ? 'active' : ''}" href="${pageContext.request.contextPath}/members">
+            Members</a>
+        <a class="tab ${pageName == 'reservations' ? 'active' : ''}" href="${pageContext.request.contextPath}/reservations">
+            Reservations</a>
+    </nav>
+</header>
+<main class="container layout">
+<c:if test="${not empty flash}"><div class="alert ok"><c:out value="${flash}"/></div></c:if>
+<c:if test="${not empty flashError}"><div class="alert err"><c:out value="${flashError}"/></div></c:if>

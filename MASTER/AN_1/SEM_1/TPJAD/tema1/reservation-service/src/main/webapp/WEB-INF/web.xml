@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_0.xsd"
+         version="6.0">
+
+    <display-name>Dice &amp; Coffee - Reservation Service (WildFly)</display-name>
+
+    <!-- Default address of the Jetty catalog when run locally (Jetty on port 8082).
+         Overridden by -Dcatalog.url=... or the CATALOG_URL environment variable (Docker). -->
+    <context-param>
+        <param-name>catalog.url</param-name>
+        <param-value>http://localhost:8082/catalog</param-value>
+    </context-param>
+
+    <!-- PostgreSQL for a local run (container published on port 5433); DB_URL / DB_USER / DB_PASSWORD in Docker -->
+    <context-param>
+        <param-name>db.url</param-name>
+        <param-value>jdbc:postgresql://localhost:5433/rollplay</param-value>
+    </context-param>
+    <context-param>
+        <param-name>db.user</param-name>
+        <param-value>rollplay</param-value>
+    </context-param>
+    <context-param>
+        <param-name>db.password</param-name>
+        <param-value>rollplay</param-value>
+    </context-param>
+
+    <listener>
+        <listener-class>ro.tpjad.cafe.reservation.config.ReservationContextListener</listener-class>
+    </listener>
+
+    <servlet>
+        <servlet-name>reservations</servlet-name>
+        <servlet-class>ro.tpjad.cafe.reservation.controller.ReservationController</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>reservations</servlet-name>
+        <url-pattern>/api/reservations/*</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>tables</servlet-name>
+        <servlet-class>ro.tpjad.cafe.reservation.controller.TableController</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>tables</servlet-name>
+        <url-pattern>/api/tables</url-pattern>
+    </servlet-mapping>
+
+    <servlet>
+        <servlet-name>health</servlet-name>
+        <servlet-class>ro.tpjad.cafe.reservation.controller.HealthController</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>health</servlet-name>
+        <url-pattern>/api/health</url-pattern>
+    </servlet-mapping>
+</web-app>

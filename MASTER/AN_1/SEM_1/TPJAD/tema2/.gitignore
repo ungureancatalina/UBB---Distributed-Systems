@@ -1,0 +1,10 @@
+# build output (recreated by mvn package / scripts\deploy.ps1)
+target/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+
+# Word lock files
+~$*

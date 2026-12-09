@@ -1,0 +1,81 @@
+# Dice & Coffee - three servlet containers + PostgreSQL running at the same time.
+#   Tomcat  (gateway + UI)        http://localhost:8081/cafe/
+#   Jetty   (catalog service)     http://localhost:8082/catalog/api/games
+#   WildFly (reservation service) http://localhost:8083/reservations/api/tables
+#                                 admin console http://localhost:9990
+#   PostgreSQL                    localhost:5433  (db rollplay, user/password rollplay)
+# Inside the Docker network the containers reach each other by service name.
+name: boardgame-cafe
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: cafe-postgres
+    environment:
+      TZ: Europe/Bucharest
+      POSTGRES_DB: rollplay
+      POSTGRES_USER: rollplay
+      POSTGRES_PASSWORD: rollplay
+    ports:
+      - "5433:5432"          # 5433 on the host, so it does not clash with a locally installed PostgreSQL
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rollplay -d rollplay"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  jetty:
+    build:
+      context: .
+      dockerfile: docker/jetty/Dockerfile
+    container_name: cafe-jetty
+    environment:
+      TZ: Europe/Bucharest
+      DB_URL: jdbc:postgresql://postgres:5432/rollplay
+      DB_USER: rollplay
+      DB_PASSWORD: rollplay
+    ports:
+      - "8082:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  wildfly:
+    build:
+      context: .
+      dockerfile: docker/wildfly/Dockerfile
+    container_name: cafe-wildfly
+    environment:
+      TZ: Europe/Bucharest
+      CATALOG_URL: http://jetty:8080/catalog
+      DB_URL: jdbc:postgresql://postgres:5432/rollplay
+      DB_USER: rollplay
+      DB_PASSWORD: rollplay
+    ports:
+      - "8083:8080"
+      - "9990:9990"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      jetty:
+        condition: service_started
+
+  tomcat:
+    build:
+      context: .
+      dockerfile: docker/tomcat/Dockerfile
+    container_name: cafe-tomcat
+    environment:
+      TZ: Europe/Bucharest
+      CATALOG_URL: http://jetty:8080/catalog
+      RESERVATION_URL: http://wildfly:8080/reservations
+    ports:
+      - "8081:8080"
+    depends_on:
+      - jetty
+      - wildfly
+
+volumes:
+  pgdata:                    # reservations survive "docker compose down" (use "down -v" to wipe them)

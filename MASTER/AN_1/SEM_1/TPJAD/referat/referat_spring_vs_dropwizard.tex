@@ -1,0 +1,893 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[romanian]{babel}
+\usepackage{combelow}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+
+% Culori subtile pentru diagrame si cod
+\definecolor{rosu}{RGB}{168,50,72}
+\definecolor{rozdeschis}{RGB}{252,238,241}
+\definecolor{rozmediu}{RGB}{236,190,200}
+\definecolor{gricod}{RGB}{110,110,110}
+\definecolor{sircod}{RGB}{120,40,60}
+
+\lstset{
+  language=Java,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{rosu},
+  commentstyle=\color{gricod},
+  stringstyle=\color{sircod},
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{rozmediu},
+  numbers=none,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  captionpos=b,
+  aboveskip=6pt,
+  belowskip=6pt,
+  morekeywords={record,var}
+}
+\renewcommand{\lstlistingname}{Listing}
+
+% Etichete in limba romana
+\addto\captionsromanian{%
+  \renewcommand{\abstractname}{Abstract}%
+  \renewcommand{\refname}{Bibliografie}%
+  \renewcommand{\figurename}{Fig.}%
+  \renewcommand{\tablename}{Tabelul}}
+\renewcommand{\IEEEkeywordsname}{Cuvinte cheie}
+
+\tikzset{
+  bloc/.style={draw=rosu!70, fill=rozdeschis, rounded corners=3pt,
+               minimum height=0.55cm, font=\scriptsize, align=center},
+  rezultat/.style={draw=rosu!80, fill=rozmediu!60, rounded corners=3pt,
+               minimum height=0.55cm, font=\scriptsize, align=center},
+  sageata/.style={-{Stealth[length=4pt]}, draw=rosu!80},
+  eticheta/.style={font=\scriptsize, text=rosu},
+  titlu/.style={font=\footnotesize, text=rosu}
+}
+
+\begin{document}
+
+\title{Compare Spring vs. Dropwizard}
+
+\author{\IEEEauthorblockN{Catalina-Iuliana Ungurean}
+\IEEEauthorblockA{\textit{Master Sisteme Distribuite în Internet} \\
+\textit{Universitatea Babeș-Bolyai}\\
+Cluj-Napoca, România \\
+ungurean.catalina@stud.ubbcluj.ro}}
+
+\maketitle
+
+\begin{abstract}
+Aplicațiile Java pentru server nu mai sunt instalate astăzi pe servere de aplicații separate, ci sunt construite ca servicii independente care își includ propriul server HTTP și rulează în containere. Două framework-uri reprezentative pentru această schimbare sunt Spring Boot și Dropwizard, care permit amândouă construirea de servicii REST pregătite pentru producție, dar pornesc de la principii opuse. Spring Boot se bazează pe configurare automată și pe un ecosistem foarte mare, în timp ce Dropwizard integrează un număr mic de biblioteci mature și cere ca fiecare componentă să fie legată explicit în cod. Lucrarea descrie arhitectura celor două framework-uri și le compară pe mai multe criterii tehnice, de la injecția dependențelor până la monitorizare și comunicarea între servicii, iar diferențele sunt ilustrate apoi pe un serviciu concret scris în ambele framework-uri. Din comparație reiese că Spring Boot se potrivește mai bine sistemelor mari, cu multe integrări, iar Dropwizard rămâne o alegere simplă și transparentă pentru servicii REST de dimensiuni mici și medii.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Dropwizard, Jakarta REST, Java, microservicii, servicii REST, Spring Boot
+\end{IEEEkeywords}
+
+%=====================================================================
+\section{Introducere}
+%=====================================================================
+
+Până de curând, o aplicație web scrisă în Java era împachetată de obicei ca arhivă WAR (Web Application Archive) și instalată pe un server de aplicații extern, precum Tomcat sau WebLogic, care era administrat separat și de a cărui configurare depindea mult comportamentul aplicației. Odată cu răspândirea microserviciilor acest model s-a schimbat, iar serviciile sunt livrate tot mai des în containere administrate de un orchestrator precum Kubernetes \cite{newman2021}. În lumea Java, un astfel de serviciu este de obicei un singur fișier JAR (Java Archive) care conține și serverul HTTP (Hypertext Transfer Protocol), astfel încât poate fi pornit cu o comandă simplă de tipul \texttt{java -jar}.
+
+Un serviciu de acest fel are nevoie de mai mult decât logica de business. El trebuie să poată fi configurat din exterior fără recompilare și să poată raporta dacă funcționează corect, iar pe lângă asta trebuie să expună metrici și să producă jurnale utile. Framework-urile pentru microservicii rezolvă aceste cerințe o singură dată, astfel încât echipa de dezvoltare se poate concentra pe funcționalitatea propriu-zisă a aplicației.
+
+Dropwizard a apărut în 2011 cu ideea unei aplicații Java gata de producție, rulată ca un proces simplu, iar Spring Boot a apărut în 2014 pornind de la o idee asemănătoare, pe care a combinat-o cu ecosistemul Spring existent. Pentru că cele două rezolvă aceeași problemă prin abordări aproape opuse, ele se potrivesc foarte bine pentru o comparație.
+
+În continuare sunt comparate cele două framework-uri din punct de vedere arhitectural și practic. Mai întâi este analizat ce oferă fiecare, după care același serviciu este descris în ambele framework-uri, iar la final sunt discutate consecințele alegerilor de proiectare. Informațiile tehnice provin în principal din documentația oficială, mai exact din linia de versiuni 4.1 a Spring Boot, lansată în iunie 2026 \cite{springboot}, respectiv din versiunea 5.0.2 a Dropwizard, publicată în mai 2026 \cite{dropwizard}.
+
+%=====================================================================
+\section{Fundamente teoretice}
+\label{sec:fundamente}
+%=====================================================================
+
+\subsection{Arhitectura bazată pe microservicii}
+
+O aplicație monolitică grupează toate funcționalitățile într-o singură unitate de livrare, iar acest model este simplu la începutul unui proiect. Pe măsură ce aplicația crește, compilarea și livrarea durează însă tot mai mult, iar componentele nu mai pot fi scalate separat, ceea ce înseamnă că, dacă doar o funcție este foarte solicitată, trebuie replicată totuși întreaga aplicație. În timp, modulele interne ajung să depindă strâns unele de altele.
+
+Arhitectura bazată pe microservicii împarte aplicația în servicii mici și autonome, fiecare organizat în jurul unei capabilități de business. Un astfel de serviciu rulează în propriul proces și poate fi livrat independent de celelalte \cite{newman2021}. Serviciile comunică de obicei prin HTTP sau prin mesaje, iar fiecare își gestionează propriile date, fără să partajeze direct tabelele cu alte servicii.
+
+Această independență vine însă cu probleme noi. Un sistem distribuit trebuie să funcționeze și atunci când o parte din componente cad, iar serviciile trebuie monitorizate, pentru că altfel o problemă apărută undeva în sistem nu poate fi găsită \cite{newman2021}. O parte din aceste griji revine platformei de rulare, iar restul revine framework-ului folosit pentru fiecare serviciu, motiv pentru care alegerea framework-ului influențează direct efortul de dezvoltare și de operare.
+
+\subsection{De la serverul de aplicații la serverul încorporat}
+
+În modelul clasic Java EE, serverul de aplicații era o piesă separată de infrastructură, instalată și administrată independent de aplicațiile găzduite. Pe același server rulau de obicei mai multe aplicații, care împărțeau aceeași mașină virtuală Java (Java Virtual Machine, JVM) și aceleași biblioteci oferite de server. Administrarea era centralizată, dar actualizarea serverului afecta toate aplicațiile deodată, iar o aplicație care consuma prea multă memorie le putea încetini pe celelalte.
+
+Modelul serverului încorporat inversează această relație, pentru că serverul HTTP devine o simplă bibliotecă inclusă în aplicație. Fiecare serviciu rulează astfel în propriul proces, cu propria versiune de server, iar aplicația poate fi pornită oriunde există o mașină virtuală Java compatibilă.
+
+Împachetarea într-un container devine foarte simplă, deoarece imaginea trebuie să conțină doar mediul de rulare Java și fișierul aplicației, iar acest model se potrivește direct cu ideea de serviciu livrat independent \cite{newman2021}. Atât Spring Boot, cât și Dropwizard produc aplicații care își includ serverul și pornesc cu o singură comandă.
+
+\subsection{Observabilitatea unui serviciu}
+
+Într-un sistem format din multe servicii, o problemă apărută într-un singur loc poate afecta întreaga aplicație, iar fără instrumente potrivite cauza ei este greu de găsit. Observabilitatea înseamnă capacitatea de a înțelege ce se întâmplă în interiorul unui serviciu pe baza informațiilor pe care acesta le expune \cite{newman2021}, iar aceste informații sunt de mai multe feluri.
+
+Metricile sunt valori numerice măsurate în timp, precum numărul de cereri pe secundă, care sunt folosite pentru grafice și alerte automate. Biblioteca Metrics, folosită de Dropwizard, oferă de exemplu contoare și cronometre \cite{metrics}. Un contor numără evenimente, iar un cronometru măsoară cât durează o operație.
+
+Jurnalele sunt mesaje text scrise de aplicație la anumite evenimente, care ajută la înțelegerea contextului exact al unei erori. Urmărirea cererilor, numită și tracing, leagă între ele apelurile făcute de servicii diferite pentru aceeași cerere a unui utilizator, astfel încât se poate vedea în ce serviciu s-a pierdut timpul.
+
+Verificările de sănătate completează aceste informații, pentru că îi permit platformei de rulare să afle dacă un serviciu funcționează și poate primi trafic. Dacă verificarea eșuează, orchestratorul poate reporni instanța sau poate trimite traficul către alte instanțe. Fiecare serviciu are nevoie de aceste mecanisme, de aceea framework-urile pentru microservicii le oferă direct.
+
+\subsection{Serviciile web și standardul Jakarta REST}
+
+Majoritatea microserviciilor expun interfețe de tip REST (Representational State Transfer), în care datele sunt modelate ca resurse, iar fiecare resursă are o adresă URI (Uniform Resource Identifier). Resursele sunt citite și modificate prin metodele protocolului HTTP. Metoda \texttt{GET} citește date, iar metoda \texttt{POST} creează o resursă nouă. Metoda \texttt{PUT} actualizează o resursă existentă, iar \texttt{DELETE} o elimină, în timp ce serverul nu păstrează starea clientului între cereri.
+
+În ecosistemul Java există două modele principale pentru scrierea unor astfel de servicii. Primul este Jakarta RESTful Web Services, cunoscut mai demult ca JAX-RS, un nume care vine de la Java API for RESTful Web Services, unde API înseamnă interfață de programare a aplicațiilor (Application Programming Interface). Este un standard al platformei Jakarta EE care definește adnotări precum \texttt{@Path} și \texttt{@GET}. Versiunea actuală a standardului, 4.0, face parte din Jakarta EE 11 \cite{jakartarest}, însă Dropwizard 5 folosește Jakarta EE 10 \cite{dropwizard}. Una dintre cele mai cunoscute implementări ale standardului este Eclipse Jersey, care este folosită și de Dropwizard \cite{jersey}.
+
+Al doilea model este Spring MVC, specific framework-ului Spring, unde prescurtarea MVC vine de la Model-View-Controller. Acest model are adnotări proprii, precum \texttt{@RestController} și \texttt{@GetMapping} \cite{springframework}. Dropwizard folosește standardul Jakarta REST, în timp ce Spring Boot folosește implicit Spring MVC, dar poate folosi la nevoie și Jersey.
+
+\subsection{Inversarea controlului și injecția dependențelor}
+
+Într-o aplicație scrisă în stil clasic, fiecare obiect își creează singur obiectele de care are nevoie, așa că clasele ajung strâns legate între ele. Principiul inversării controlului (Inversion of Control, IoC) mută această responsabilitate către un container, care creează obiectele și le leagă între ele în locul programatorului.
+
+Forma cea mai răspândită a acestui principiu este injecția dependențelor, în care un obiect își primește colaboratorii prin constructor și nu știe de unde vin aceștia \cite{springframework}. Avantajul principal este testarea mai ușoară, pentru că fiecare clasă poate fi testată separat, cu obiecte simulate în locul celor reale.
+
+\subsection{Serializarea și validarea datelor}
+
+Serviciile REST folosesc aproape întotdeauna formatul JSON (JavaScript Object Notation) pentru schimbul de date. Transformarea unui obiect Java în text JSON se numește serializare, iar operația inversă se numește deserializare. În ecosistemul Java, cea mai folosită bibliotecă pentru aceste operații este Jackson, pe care ambele framework-uri comparate o integrează direct.
+
+Cele două framework-uri folosesc însă generații diferite ale bibliotecii, pentru că în Spring Boot 4.1 Jackson 3 este biblioteca preferată și implicită \cite{springboot}, în timp ce Dropwizard 5 folosește în continuare seria Jackson 2 \cite{dropwizard}. Diferența contează mai ales atunci când un proiect folosește biblioteci suplimentare legate de Jackson.
+
+Pe lângă conversia formatului, un serviciu trebuie să verifice corectitudinea datelor primite. Ambele framework-uri folosesc pentru asta Hibernate Validator, iar regulile sunt scrise direct pe câmpurile claselor de date, sub formă de adnotări.
+
+\subsection{Termeni folosiți}
+
+Tabelul~\ref{tab:termeni} explică pe scurt termenii tehnici care apar des în comparație.
+
+\begin{table}[t]
+\caption{Termeni folosiți în comparație}
+\label{tab:termeni}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}p{2.1cm}p{5.5cm}@{}}
+\toprule
+Termen & Explicație \\
+\midrule
+Endpoint & O adresă a serviciului la care se poate trimite o cerere HTTP, de exemplu \texttt{GET /products/1}. \\
+Bean & Un obiect creat și gestionat de containerul Spring. \\
+Starter & O dependență Spring Boot care aduce toate bibliotecile necesare pentru o funcționalitate. \\
+Configurare automată & Mecanismul prin care Spring Boot creează componente în funcție de bibliotecile din proiect. \\
+Bundle & Un pachet reutilizabil de funcționalitate adăugat unei aplicații Dropwizard. \\
+Verificare de sănătate & Un test care arată dacă serviciul funcționează corect. \\
+Metrică & O valoare măsurată la rulare, de exemplu numărul de cereri. \\
+JAR executabil & Un singur fișier care conține aplicația, bibliotecile și serverul HTTP. \\
+Container & Un mediu izolat, de exemplu Docker, în care rulează aplicația împreună cu tot ce are nevoie. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\section{Prezentarea framework-urilor}
+\label{sec:prezentare}
+%=====================================================================
+
+\subsection{Spring și Spring Boot}
+
+Spring a apărut în 2003, ca răspuns la complexitatea primelor specificații J2EE \cite{springframework}. Ideea de bază a fost un container ușor care creează obiectele aplicației și le leagă între ele, astfel încât codul de business putea fi scris sub forma unor clase Java obișnuite. Cu timpul, Spring s-a extins și a ajuns să acopere multe dintre nevoile aplicațiilor enterprise.
+
+Odată cu această creștere, configurarea unei aplicații Spring a devenit ea însăși complicată, iar Spring Boot a simplificat procesul prin trei mecanisme \cite{springboot}. Primul sunt starter-ele, adică dependențe grupate pe funcționalități, iar al doilea este configurarea automată în funcție de bibliotecile din proiect. Al treilea mecanism este serverul HTTP inclus direct în aplicație, care este implicit Apache Tomcat.
+
+Versiunea 4.0 a Spring Boot a fost lansată în noiembrie 2025 împreună cu Spring Framework 7.0 și a adus, printre altele, trecerea la Jakarta EE 11 și la Jackson 3. Versiunea 4.1 a apărut în iunie 2026 și a adăugat suport pentru gRPC \cite{springboot}.
+
+În centrul unei aplicații Spring Boot se află containerul de inversare a controlului, care creează obiectele aplicației, numite bean-uri. Peste container lucrează configurarea automată, care decide ce componente să creeze, iar deasupra se află stratul web Spring MVC, în timp ce modulul Actuator pentru monitorizare este opțional. Fig.~\ref{fig:arhitectura} prezintă aceste straturi.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}
+  \begin{scope}[every node/.style={bloc, minimum width=6.6cm}]
+    \node[titlu, draw=none, fill=none] (t1) at (0,0) {Spring Boot};
+    \node[below=0.15cm of t1] (s1) {Codul aplicației (@RestController, @Service)};
+    \node[below=0.1cm of s1] (s2) {Spring MVC sau WebFlux};
+    \node[below=0.1cm of s2] (s3) {Configurare automată și starter-e};
+    \node[below=0.1cm of s3] (s4) {Containerul IoC (ApplicationContext)};
+    \node[below=0.1cm of s4] (s5) {Server încorporat (Tomcat sau Jetty), port 8080};
+    \node[below=0.1cm of s5] (s6) {Actuator și Micrometer (opțional)};
+    \node[titlu, draw=none, fill=none] (t2) at (7.6,0) {Dropwizard};
+    \node[below=0.15cm of t2] (d1) {Codul aplicației (@Path, HealthCheck)};
+    \node[below=0.1cm of d1] (d2) {Jersey (Jakarta REST)};
+    \node[below=0.1cm of d2] (d3) {Application, Bootstrap și Environment};
+    \node[below=0.1cm of d3] (d4) {Configurare YAML tipizată și validată};
+    \node[below=0.1cm of d4] (d5) {Jetty: port aplicație 8080 și port admin 8081};
+    \node[below=0.1cm of d5] (d6) {Metrics și verificări de sănătate (incluse)};
+  \end{scope}
+\end{tikzpicture}
+\caption{Straturile principale ale unei aplicații Spring Boot și ale unei aplicații Dropwizard}
+\label{fig:arhitectura}
+\end{figure*}
+
+\subsection{Dropwizard}
+
+Dropwizard a apărut în 2011, legat de numele lui Coda Hale și de compania Yammer. De la Coda Hale vine și biblioteca Metrics, care a devenit o componentă centrală a framework-ului și care oferă, pe lângă metrici, clasele pentru verificările de sănătate \cite{metrics}.
+
+Documentația oficială spune că Dropwizard se află la granița dintre o bibliotecă și un framework, iar scopul lui este să ofere tot ce are nevoie o aplicație web în producție \cite{dropwizard}. Dropwizard nu își implementează singur funcționalitățile de bază, ci integrează biblioteci consacrate din ecosistemul Java. Jetty este serverul HTTP, iar Jersey se ocupă de partea REST, în timp ce Jackson transformă obiectele în JSON. Logback scrie jurnalele, iar Hibernate Validator verifică datele primite.
+
+Versiunea 1.0 a fost lansată în iulie 2016, iar liniile 3.x și 4.x au apărut în martie 2023, linia 3.x rămânând pe pachetele vechi \texttt{javax}, în timp ce linia 4.x a trecut la \texttt{jakarta}. Linia actuală, 5.x, a fost lansată în septembrie 2025 și necesită cel puțin Java 17 \cite{dropwizard}. Tabelul~\ref{tab:versiuni} rezumă principalele repere ale celor două framework-uri.
+
+O aplicație Dropwizard are o structură fixă, formată dintr-o clasă de configurare care corespunde unui fișier YAML (YAML Ain't Markup Language) și dintr-o clasă principală în care sunt înregistrate componentele. Serverul pornește implicit pe două porturi, primul pentru traficul aplicației, iar al doilea pentru administrare și monitorizare, așa cum se vede în partea dreaptă din Fig.~\ref{fig:arhitectura}.
+
+\begin{table}[t]
+\caption{Repere în evoluția celor două framework-uri}
+\label{tab:versiuni}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{@{}p{2.2cm}p{2.6cm}p{2.6cm}@{}}
+\toprule
+Reper & Spring Boot & Dropwizard \\
+\midrule
+Prima versiune stabilă & aprilie 2014 & iulie 2016 \\
+Trecerea la Jakarta EE & 3.0, noiembrie 2022 & 4.0, martie 2023 \\
+Linia actuală & 4.x, din noiembrie 2025 & 5.x, din septembrie 2025 \\
+Versiunea folosită aici & 4.1, iunie 2026 & 5.0.2, mai 2026 \\
+Java minim & 17 & 17 \\
+Server implicit & Tomcat & Jetty \\
+Versiunea Jackson & 3 & 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\section{Comparație pe criterii}
+\label{sec:comparatie}
+%=====================================================================
+
+\subsection{Filozofia de proiectare}
+
+Aproape toate diferențele de mai jos pornesc de la o singură întrebare: cine decide ce componente are aplicația, framework-ul sau programatorul? Spring Boot aplică principiul convenției în locul configurării și deduce singur, din bibliotecile aflate în proiect, ce componente sunt necesare. Dacă proiectul conține un driver de baze de date și datele de conexiune, Spring Boot creează automat sursa de conexiuni, iar dacă programatorul își definește propria componentă, cea automată nu mai este creată \cite{springboot}.
+
+Codul scris este astfel puțin, dar o parte din comportamentul aplicației nu apare în proiect, ci rezultă din regulile interne ale framework-ului, pe care programatorul trebuie să le cunoască atunci când ceva nu funcționează cum se aștepta.
+
+La Dropwizard răspunsul este invers, pentru că resursele REST și verificările de sănătate nu sunt găsite automat, ci sunt create și înregistrate de programator în metoda \texttt{run} \cite{dropwizard}. Proiectul are câteva rânduri în plus pentru inițializare, însă tot ce face aplicația se poate afla citind codul, pornind dintr-un singur loc.
+
+Dropwizard impune și un singur mod de lucru, cu un singur fișier de configurare, așa că două proiecte Dropwizard scrise de echipe diferite arată aproape la fel.
+
+\subsection{Structura aplicației și pornirea}
+
+În Spring Boot, clasa principală este adnotată cu \texttt{@SpringBootApplication}, iar restul claselor sunt marcate cu adnotări precum \texttt{@Service} sau \texttt{@RestController} și sunt găsite automat la pornire, prin scanarea pachetelor aflate sub clasa principală. La pornire, framework-ul citește proprietățile și scanează pachetele, apoi decide ce componente să configureze automat, iar abia la final pornește serverul. Dacă aplicația este pornită cu opțiunea \texttt{--debug}, Spring Boot afișează un raport cu toate condițiile evaluate \cite{springboot}.
+
+În Dropwizard, clasa principală extinde clasa \texttt{Application} și are două metode importante. Metoda \texttt{initialize} adaugă bundle-uri, adică pachete reutilizabile de funcționalitate, iar metoda \texttt{run} primește configurarea deja citită și înregistrează toate componentele aplicației.
+
+Aplicația Dropwizard este tratată ca un program de linie de comandă, în care comanda \texttt{server config.yml} pornește serverul. Programatorul poate adăuga comenzi proprii în etapa de inițializare, iar modulul de migrări aduce de exemplu comanda \texttt{db migrate} \cite{dropwizard}. Pașii de pornire ai celor două framework-uri sunt comparați în Fig.~\ref{fig:pornire}.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=0.22cm]
+  \begin{scope}[every node/.style={bloc, minimum width=3.7cm, text width=3.5cm}]
+    \node[titlu, draw=none, fill=none, text width=3.5cm] (a0) {Spring Boot};
+    \node[below=0.12cm of a0] (a1) {SpringApplication.run};
+    \node[below=of a1] (a2) {Citirea proprietăților din toate sursele};
+    \node[below=of a2] (a3) {Scanarea pachetelor};
+    \node[below=of a3] (a4) {Evaluarea configurării automate};
+    \node[below=of a4] (a5) {Crearea bean-urilor};
+    \node[below=of a5] (a6) {Pornirea serverului};
+  \end{scope}
+  \begin{scope}[every node/.style={bloc, minimum width=3.7cm, text width=3.5cm}]
+    \node[titlu, draw=none, fill=none, text width=3.5cm, right=0.35cm of a0] (b0) {Dropwizard};
+    \node[below=0.12cm of b0] (b1) {initialize(Bootstrap)};
+    \node[below=of b1] (b2) {Citirea și validarea config.yml};
+    \node[below=of b2] (b3) {Rularea bundle-urilor};
+    \node[below=of b3] (b4) {run(Configuration, Environment)};
+    \node[below=of b4] (b5) {Înregistrarea explicită a componentelor};
+    \node[below=of b5] (b6) {Pornirea serverului};
+  \end{scope}
+  \foreach \i/\j in {1/2,2/3,3/4,4/5,5/6} {
+    \draw[sageata] (a\i) -- (a\j);
+    \draw[sageata] (b\i) -- (b\j);
+  }
+\end{tikzpicture}
+\caption{Pașii de pornire ai unei aplicații Spring Boot și ai unei aplicații Dropwizard}
+\label{fig:pornire}
+\end{figure}
+
+Diferența se simte și la greșeli. În Dropwizard, parserul fișierului YAML eșuează dacă întâlnește o proprietate necunoscută \cite{dropwizard}, așa că o greșeală de scriere în numele unei proprietăți este descoperită înainte ca serviciul să pornească. În Spring Boot, o greșeală tipică este alta, pentru că o clasă pusă într-un pachet care nu este scanat pur și simplu nu este creată, iar aplicația pornește fără componenta respectivă.
+
+\subsection{Injecția dependențelor}
+
+Containerul Spring creează obiectele aplicației și le dă automat dependențele, de preferință prin constructor \cite{springframework}. Când există mai multe implementări ale aceleiași interfețe, programatorul o poate alege pe cea potrivită, iar prin profiluri containerul poate crea componente diferite pentru medii diferite. În plus, el poate adăuga comportament în jurul obiectelor, cum se întâmplă la tranzacțiile marcate cu \texttt{@Transactional}, care funcționează prin obiecte intermediare create automat.
+
+Dropwizard nu are un container de injecție pentru codul aplicației. Jersey folosește intern biblioteca HK2 pentru propriile componente \cite{jersey}, dar obiectele de business sunt create manual în metoda \texttt{run} și transmise prin constructori.
+
+La un serviciu mic, legarea manuală se scrie repede și se citește ușor, însă la zeci de clase metoda \texttt{run} ajunge să conțină o listă lungă de constructori apelați într-o anumită ordine. Unele echipe ajung atunci să adauge o bibliotecă precum Google Guice, reintroducând astfel exact tipul de container pe care Dropwizard l-a lăsat deoparte. Fig.~\ref{fig:di} arată cele două abordări pentru un serviciu simplu.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+  % Spring
+  \node[titlu] (ts) at (0,0) {Spring Boot};
+  \node[draw=rosu!60, dashed, rounded corners=4pt, minimum width=3.7cm,
+        minimum height=2.9cm, below=0.1cm of ts, anchor=north] (cont) {};
+  \node[eticheta, anchor=north] at (cont.north) {container IoC};
+  \node[bloc, text width=2.6cm] (sa) at (0,-0.95) {ProductController};
+  \node[bloc, text width=2.6cm] (sb) at (0,-1.8) {ProductRepository};
+  \node[bloc, text width=2.6cm] (sc) at (0,-2.65) {DataSource};
+  \draw[sageata] (sb) -- (sa);
+  \draw[sageata] (sc) -- (sb);
+  % Dropwizard
+  \node[titlu] (td) at (4.4,0) {Dropwizard};
+  \node[rezultat, text width=2.9cm, below=0.25cm of td] (run) {metoda run()};
+  \node[bloc, text width=2.6cm] (da) at (4.4,-1.6) {Jdbi};
+  \node[bloc, text width=2.6cm] (db) at (4.4,-2.4) {ProductDao};
+  \node[bloc, text width=2.6cm] (dc) at (4.4,-3.2) {ProductResource};
+  \draw[sageata] (run.east) -- ++(0.35,0) |- (da.east);
+  \draw[sageata] (run.east) -- ++(0.35,0) |- (db.east);
+  \draw[sageata] (run.east) -- ++(0.35,0) |- (dc.east);
+\end{tikzpicture}
+\caption{Legarea componentelor: automat în Spring Boot (stânga) și manual în metoda run din Dropwizard (dreapta)}
+\label{fig:di}
+\end{figure}
+
+În stânga, containerul se uită la tipurile din constructori și leagă singur obiectele, în timp ce în dreapta legăturile echivalente sunt scrise de mână în metoda \texttt{run}, în ordinea în care obiectele trebuie create. Fig.~\ref{fig:di} folosește aceleași clase ca exemplul din Capitolul~\ref{sec:studiu}.
+
+\subsection{Stratul web}
+
+La nivelul endpoint-urilor, diferențele sunt mai mici decât s-ar aștepta. În ambele framework-uri o clasă grupează operațiile unei resurse, iar fiecare metodă primește prin adnotări adresa și metoda HTTP. Un \texttt{@GetMapping} din Spring MVC devine \texttt{@GET} în Jersey, iar un \texttt{@PathVariable} devine \texttt{@PathParam}, în timp ce restul metodei rămâne aproape neschimbat.
+
+Contează însă faptul că Jakarta REST este un standard \cite{jakartarest}, ceea ce înseamnă că resursele scrise pentru Dropwizard pot fi mutate relativ ușor în alte framework-uri care implementează același standard, pe când adnotările Spring MVC funcționează doar în Spring.
+
+Spring Boot oferă în schimb mai multe variante pentru stratul web, pentru că pe lângă Spring MVC există Spring WebFlux, destinat aplicațiilor reactive. Cine preferă modelul Jakarta REST poate adăuga dependența \texttt{spring-boot-starter-jersey} și poate folosi Jersey direct într-o aplicație Spring Boot \cite{springboot}.
+
+\subsection{Modelul de execuție și concurența}
+
+Ambele framework-uri folosesc implicit modelul clasic, în care fiecare cerere HTTP este tratată de un fir de execuție dintr-un grup gestionat de server. Modelul este simplu de înțeles și de depanat, dar numărul de cereri tratate în același timp este limitat de numărul de fire disponibile, iar limita se simte mai ales când cererile așteaptă după baza de date sau după alte servicii.
+
+Spring Boot are aici două variante în plus. Prima sunt firele de execuție virtuale din Java 21, care se activează printr-o singură proprietate, \texttt{spring.threads.virtual.enabled} \cite{springboot}. Firele virtuale sunt foarte ieftine, așa că mult mai multe cereri pot aștepta simultan fără nicio schimbare în cod. A doua variantă este Spring WebFlux, un model reactiv în care cererile nu blochează fire de execuție, dar care cere un stil diferit de programare.
+
+În Dropwizard, mărimea grupului de fire se configurează în fișierul YAML, prin parametrii \texttt{minThreads} și \texttt{maxThreads} \cite{dropwizard}. Standardul Jakarta REST permite în plus resurse asincrone, construite cu \texttt{AsyncResponse}. La acestea răspunsul este trimis mai târziu, iar firul care a primit cererea se întoarce între timp în grupul serverului \cite{jersey}.
+
+\subsection{Validarea datelor și tratarea erorilor}
+
+Regulile de validare se scriu identic în ambele framework-uri, pentru că în ambele cazuri câmpurile sunt adnotate cu constrângeri precum \texttt{@NotBlank} sau \texttt{@Positive}, iar parametrul metodei este marcat cu \texttt{@Valid}, ca validarea să fie declanșată.
+
+Diferența apare când datele sunt greșite. Dacă un serviciu Dropwizard primește un obiect invalid, framework-ul răspunde automat cu codul 422 Unprocessable Entity și descrie erorile de validare, fără cod suplimentar \cite{dropwizard}. În Spring Boot, validarea are nevoie de dependența \texttt{spring-boot-starter-validation}, iar pentru mesaje de eroare structurate programatorul scrie de obicei o clasă dedicată de tratare a excepțiilor.
+
+Pentru erorile proprii aplicației, de exemplu un produs care nu există, ambele au câte un loc central în care excepțiile sunt transformate în răspunsuri HTTP. În Spring se folosește o clasă \texttt{@ControllerAdvice} cu metode \texttt{@ExceptionHandler}, care poate întoarce răspunsuri în formatul Problem Details, descris în documentul RFC 9457 (Request for Comments) \cite{springframework}, în timp ce în Dropwizard se folosește interfața standard \texttt{ExceptionMapper} \cite{jersey}. Ca volum de cod, cele două variante sunt practic egale.
+
+\subsection{Configurarea}
+
+Spring Boot citește proprietățile din fișierul \texttt{application.yml}, dar le poate citi și din variabile de mediu sau din argumentele liniei de comandă, iar aceste surse au o ordine de prioritate bine definită. Datorită ei, portul setat în fișier poate fi schimbat, de exemplu, printr-o variabilă de mediu la pornirea containerului. Profilurile, precum \texttt{dev} și \texttt{prod}, permit seturi diferite de valori pentru fiecare mediu \cite{springboot}. Flexibilitatea este mare, însă când aceeași proprietate vine din mai multe locuri, nu este întotdeauna evident ce valoare se folosește.
+
+Dropwizard folosește un singur fișier YAML, transmis ca argument la pornire și transformat într-o clasă Java care extinde \texttt{Configuration}, ale cărei câmpuri pot avea reguli de validare. Dacă configurarea nu respectă aceste reguli, aplicația nu pornește \cite{dropwizard}. Același fișier conține și configurarea serverului, alături de cea a jurnalizării.
+
+Valorile din fișier pot fi suprascrise la pornire prin proprietăți de sistem cu prefixul \texttt{dw.}, iar dacă programatorul activează substituirea, fișierul poate citi și variabile de mediu, prin sintaxa \texttt{\$\{VAR:-implicit\}} \cite{dropwizard}. Modelul Dropwizard nu are profiluri, dar toată configurarea serviciului stă într-un singur loc. Fig.~\ref{fig:config} arată de unde vin valorile în fiecare caz, iar Tabelul~\ref{tab:config} adună diferențele.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+  \node[titlu] at (0,0.05) {Spring Boot};
+  \begin{scope}[every node/.style={bloc, text width=3.2cm}]
+    \node (p1) at (0,-0.55) {argumente din linia de comandă};
+    \node (p2) at (0,-1.25) {variabile de mediu};
+    \node (p3) at (0,-1.95) {application-prod.yml};
+    \node (p4) at (0,-2.65) {application.yml};
+  \end{scope}
+  \node[rezultat, text width=3.2cm] (env) at (0,-3.65) {valoarea folosită};
+  \draw[sageata] (p4.south) -- (env.north);
+  \node[eticheta, rotate=90] at (-2.05,-1.6) {prioritate mai mare};
+  \draw[sageata] (-1.85,-2.75) -- (-1.85,-0.45);
+  \node[titlu] at (4.4,0.05) {Dropwizard};
+  \node[bloc, text width=2.8cm] (y1) at (4.4,-0.9) {config.yml};
+  \node[bloc, text width=2.8cm] (y2) at (4.4,-2.1) {validare la pornire};
+  \node[rezultat, text width=2.8cm] (y3) at (4.4,-3.3) {obiectul ProductConfig};
+  \draw[sageata] (y1) -- (y2);
+  \draw[sageata] (y2) -- (y3);
+\end{tikzpicture}
+\caption{Sursele de configurare în Spring Boot și în Dropwizard}
+\label{fig:config}
+\end{figure}
+
+\begin{table}[t]
+\caption{Comparația modelelor de configurare}
+\label{tab:config}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}p{2.1cm}p{2.7cm}p{2.7cm}@{}}
+\toprule
+Aspect & Spring Boot & Dropwizard \\
+\midrule
+Surse de valori & Fișiere, variabile de mediu, argumente & Un fișier YAML, proprietăți de sistem \\
+Profiluri pe medii & Da & Nu \\
+Legarea în cod & @Value sau @ConfigurationProperties & O clasă de configurare \\
+Validarea valorilor & Opțională, cu @Validated & Prin adnotări pe clasa de configurare \\
+Configurarea serverului & Proprietăți separate & În același fișier \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Accesul la baze de date}
+
+Spring Boot oferă prin Spring Data un model foarte productiv de acces la date. Pentru o tabelă relațională, programatorul declară doar o interfață care extinde \texttt{JpaRepository}, iar operațiile de bază sunt generate automat. Spring Data poate deduce chiar interogări din numele metodelor. Același model există și pentru baze de date NoSQL, precum MongoDB sau Redis \cite{springboot}, iar tranzacțiile se marchează declarativ, cu adnotarea \texttt{@Transactional} \cite{springframework}.
+
+Dropwizard oferă module de integrare pentru biblioteci consacrate, astfel încât modulul \texttt{dropwizard-jdbi3} integrează biblioteca JDBI, iar modulul \texttt{dropwizard-hibernate} integrează Hibernate. Pentru migrarea schemei bazei de date există modulul \texttt{dropwizard-migrations}, bazat pe Liquibase \cite{dropwizard}.
+
+Cu JDBI, programatorul scrie explicit interogările SQL (Structured Query Language), de exemplu în adnotarea \texttt{@SqlQuery}. Compromisul este clar: Spring Data elimină mult cod repetitiv, dar interogările generate automat nu se văd în cod, pe când cu JDBI se scrie mai mult SQL de mână, însă fiecare interogare trimisă bazei de date este vizibilă.
+
+\subsection{Monitorizarea}
+
+Monitorizarea este partea în care Dropwizard a fost cel mai influent, iar la el aceste funcționalități fac parte din nucleu. La pornire, serverul deschide un port separat de administrare, implicit 8081, pe care sunt disponibile \texttt{/healthcheck} pentru starea aplicației și \texttt{/metrics} pentru metrici, în timp ce endpoint-ul \texttt{/threads} arată starea firelor de execuție \cite{dropwizard}. Servletul de administrare provine din biblioteca Metrics, care oferă și un endpoint simplu \texttt{/ping} \cite{metrics}.
+
+Metricile sunt colectate prin biblioteca Metrics și pot fi trimise mai departe către sisteme precum Graphite \cite{metrics}. Framework-ul instalează automat o verificare pentru blocajele dintre firele de execuție \cite{dropwizard}, iar portul separat permite restricționarea accesului la aceste funcții direct din rețea.
+
+În Spring Boot, monitorizarea vine din modulul Actuator, care expune endpoint-uri sub calea \texttt{/actuator}, precum \texttt{health} sau \texttt{metrics}, dar și endpoint-uri pentru firele de execuție sau pentru formatul Prometheus. Din motive de securitate, doar \texttt{health} este disponibil implicit prin HTTP, iar celelalte trebuie activate explicit și pot fi mutate pe un port separat prin proprietatea \texttt{management.server.port} \cite{springboot}.
+
+Metricile sunt colectate prin biblioteca Micrometer, care funcționează ca o interfață comună pentru multe sisteme de monitorizare, iar pentru urmărirea cererilor prin mai multe servicii există Micrometer Tracing, care poate folosi OpenTelemetry \cite{springboot}. Actuator spune în plus mai multe despre aplicație și poate lista, de exemplu, toate bean-urile active. Tabelul~\ref{tab:monitorizare} compară endpoint-urile echivalente.
+
+\begin{table}[t]
+\caption{Endpoint-uri de monitorizare echivalente}
+\label{tab:monitorizare}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}p{1.9cm}p{2.8cm}p{2.8cm}@{}}
+\toprule
+Informație & Spring Boot (port 8080) & Dropwizard (port 8081) \\
+\midrule
+Starea aplicației & /actuator/health & /healthcheck \\
+Metrici & /actuator/metrics & /metrics \\
+Fire de execuție & /actuator/threaddump & /threads \\
+Test de disponibilitate & /actuator/health & /ping \\
+Nivel de jurnalizare & /actuator/loggers & /tasks/log-level \\
+Expunere implicită & Doar health & Toate, pe portul admin \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Jurnalizarea}
+
+Ambele framework-uri folosesc implicit biblioteca Logback, deci codul de jurnalizare arată la fel. În Spring Boot, nivelurile și fișierele de ieșire se configurează prin proprietăți, iar jurnalele pot fi scrise direct în format JSON, în formate cunoscute precum ECS (Elastic Common Schema) sau Logstash \cite{springboot}, astfel încât sunt preluate ușor de sistemele care le adună la un loc.
+
+În Dropwizard, jurnalizarea se configurează în secțiunea \texttt{logging} a fișierului YAML. Un element distinctiv este jurnalul separat al cererilor HTTP, a cărui variantă clasică folosește formatul standard NCSA (National Center for Supercomputing Applications) \cite{dropwizard}. În ambele framework-uri, nivelul de jurnalizare poate fi schimbat și în timpul rulării, prin endpoint-urile din Tabelul~\ref{tab:monitorizare}.
+
+\subsection{Sarcini administrative}
+
+Uneori un serviciu aflat deja în funcțiune trebuie să execute o operație la cerere, fără repornire, cum ar fi golirea unui cache. Dropwizard are pentru asta conceptul de sarcină, numită task, care se declanșează printr-o cerere \texttt{POST} către adresa \texttt{/tasks/\{nume\}} de pe portul de administrare. Framework-ul vine cu două sarcini predefinite, dintre care \texttt{gc} pornește colectorul de memorie, iar \texttt{log-level} schimbă nivelul de jurnalizare \cite{dropwizard}.
+
+În Spring Boot, același lucru se obține prin endpoint-uri Actuator proprii, definite cu adnotările \texttt{@Endpoint} și \texttt{@WriteOperation} \cite{springboot}. Ideea este aceeași, doar că la Dropwizard sarcinile stau implicit pe portul de administrare, separat de traficul obișnuit.
+
+\subsection{Filtre și prelucrări comune}
+
+Unele operații trebuie aplicate tuturor cererilor, de exemplu măsurarea timpului de răspuns, iar Spring oferă pentru asta mai multe niveluri \cite{springframework}. Filtrele servlet văd cererea înainte de orice altă prelucrare, iar interceptorii Spring MVC lucrează în jurul cererilor care ajung la controllere. Aspectele pot adăuga comportament în jurul metodelor unui bean. Varianta potrivită depinde de ce trebuie făcut, iar pentru un începător alegerea nu este întotdeauna evidentă.
+
+În Dropwizard se folosesc mecanismele standard. Filtrele Jakarta REST implementează interfețele \texttt{ContainerRequestFilter} și \texttt{ContainerResponseFilter} \cite{jersey} și rulează înainte și după ce o resursă tratează cererea, iar pe lângă ele pot fi înregistrate și filtre servlet. Opțiunile sunt mai puține, dar sunt definite de standard, de aceea aceleași filtre funcționează și în alte framework-uri compatibile cu Jakarta REST.
+
+\subsection{Ciclul de viață al resurselor}
+
+Componentele care țin conexiuni deschise trebuie pornite și oprite corect, iar în Spring acest lucru se face prin adnotări. Codul marcat cu \texttt{@PostConstruct} rulează după crearea obiectului, iar cel marcat cu \texttt{@PreDestroy} rulează înainte de distrugerea lui, în timp ce o metodă marcată cu \texttt{@Scheduled} se execută periodic \cite{springframework}.
+
+În Dropwizard, astfel de componente implementează interfața \texttt{Managed} cu metodele \texttt{start} și \texttt{stop} și sunt înregistrate prin \texttt{environment.lifecycle().manage(...)}. Pentru sarcini periodice, același obiect poate construi un \texttt{ScheduledExecutorService} gestionat de framework \cite{dropwizard}, dar programarea propriu-zisă a sarcinilor se face din cod, nu printr-o adnotare.
+
+\subsection{Securitatea}
+
+Spring Security este proiectul Spring dedicat securității. Într-o aplicație Spring Boot, simpla adăugare a starter-ului cere autentificare pentru orice endpoint, iar aplicația primește automat un formular de autentificare și suport pentru HTTP Basic, cu protecția împotriva atacurilor de tip CSRF (Cross-Site Request Forgery) activă tot implicit \cite{springsecurity}. Proiectul suportă și OAuth 2.0 cu OpenID Connect, precum și token-uri JWT (JSON Web Token), iar autorizarea poate fi făcută chiar la nivel de metodă, cu adnotarea \texttt{@PreAuthorize}, după ce această opțiune este activată \cite{springsecurity}. Numărul mare de opțiuni face însă ca scenariile mai speciale să fie destul de greu de configurat.
+
+Dropwizard oferă modulul \texttt{dropwizard-auth}, care are filtre pentru HTTP Basic și pentru token-uri OAuth 2.0 de tip Bearer. Programatorul scrie un \texttt{Authenticator}, care verifică datele de autentificare, iar pentru roluri scrie un \texttt{Authorizer} \cite{dropwizard}. Utilizatorul autentificat este primit direct ca parametru al metodei, prin adnotarea \texttt{@Auth}, iar restricțiile pe roluri se exprimă cu adnotarea standard \texttt{@RolesAllowed}. Pentru un serviciu intern simplu, soluția Dropwizard este foarte clară, în timp ce pentru integrarea cu un furnizor extern de identitate Spring Security economisește mult cod.
+
+\subsection{Testarea}
+
+Spring Boot are un sistem de testare foarte bogat. Adnotarea \texttt{@WebMvcTest} pornește doar stratul web, iar \texttt{@DataJpaTest} pornește doar stratul de acces la date, în timp ce \texttt{@SpringBootTest} pornește întreaga aplicație. Cu \texttt{@MockitoBean}, un bean real poate fi înlocuit cu un obiect simulat \cite{springboot}. Pentru teste cu baze de date reale există integrarea cu Testcontainers, prin care Spring Boot poate crea automat detaliile de conexiune pentru containere precum PostgreSQL sau Kafka \cite{springboot}, însă pornirea contextului Spring durează.
+
+Dropwizard oferă modulul \texttt{dropwizard-testing}, cu extensii pentru JUnit 5, dintre care \texttt{ResourceExtension} pornește în memorie doar resursa testată, iar \texttt{DropwizardAppExtension} pornește aplicația completă \cite{dropwizard}. Testele unitare sunt directe, pentru că obiectele se creează cu operatorul \texttt{new}. Tabelul~\ref{tab:teste} arată ce instrument se folosește pentru fiecare tip de test.
+
+\begin{table}[t]
+\caption{Instrumente de testare pe tipuri de teste}
+\label{tab:teste}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}p{2.0cm}p{2.75cm}p{2.75cm}@{}}
+\toprule
+Tip de test & Spring Boot & Dropwizard \\
+\midrule
+Test unitar & Obiecte create direct & Obiecte create direct \\
+Test pentru stratul web & @WebMvcTest și MockMvc & ResourceExtension \\
+Test al aplicației complete & @SpringBootTest & DropwizardAppExtension \\
+Bază de date reală & Testcontainers, conexiune creată automat & Testcontainers, conexiune configurată manual \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Suport pentru alte limbaje}
+
+Multe echipe folosesc pe lângă Java și Kotlin, un limbaj care rulează pe aceeași mașină virtuală. Documentația Spring Boot are exemple atât în Java, cât și în Kotlin, iar proiectele Kotlin pot fi generate direct din Spring Initializr \cite{springboot}, în timp ce Spring Framework suportă în plus corutinele din Kotlin \cite{springframework}. Dropwizard poate fi folosit din Kotlin ca orice altă bibliotecă Java, dar nu oferă documentație specifică pentru acest limbaj.
+
+\subsection{Documentarea interfeței serviciului}
+
+Un serviciu REST folosit de alte echipe are nevoie de o descriere clară a endpoint-urilor, iar standardul cel mai folosit pentru asta este OpenAPI. Din descrierea OpenAPI se poate genera o pagină web interactivă, numită Swagger UI, în care endpoint-urile pot fi încercate direct din browser. Niciunul dintre cele două framework-uri nu generează oficial documentația OpenAPI, dar pentru ambele există biblioteci externe. Pentru Spring Boot, cea mai răspândită este springdoc-openapi, iar pentru Dropwizard se poate folosi integrarea Jakarta REST oferită de proiectul Swagger.
+
+\subsection{Comunicarea între servicii}
+
+Într-un sistem de microservicii, un serviciu apelează de obicei alte servicii și trebuie să funcționeze în continuare atunci când unul dintre ele nu răspunde \cite{newman2021}. Spring Boot oferă pentru apeluri clienții \texttt{RestClient} și \texttt{WebClient}, iar clienții pot fi definiți și declarativ, prin interfețe ale căror metode sunt adnotate cu \texttt{@HttpExchange} \cite{springboot}. Pentru comunicare prin mesaje, Spring Boot are integrări cu Kafka și RabbitMQ, în timp ce proiectul separat Spring Cloud adaugă componente specifice sistemelor distribuite, de exemplu un punct unic de intrare numit API Gateway.
+
+Dropwizard oferă modulul \texttt{dropwizard-client}, care se configurează din același fișier YAML și este instrumentat automat cu metrici pentru conexiuni și pentru ritmul cererilor trimise \cite{dropwizard}. Restul componentelor, precum integrarea cu Kafka, trebuie adăugate manual.
+
+\subsection{Împachetarea și livrarea}
+
+Ambele framework-uri produc un singur fișier JAR executabil. Spring Boot poate construi în plus o imagine de container direct din Maven sau Gradle, prin Cloud Native Buildpacks, iar comanda \texttt{mvn spring-boot:build-image} este suficientă pentru asta \cite{springboot}. Aplicația poate fi compilată și ca imagine nativă cu GraalVM, care pornește mai repede și folosește mai puțină memorie \cite{springboot}, pe când pentru Dropwizard imaginea se construiește cu un \texttt{Dockerfile} obișnuit.
+
+În Kubernetes, orchestratorul verifică periodic dacă un container funcționează și dacă poate primi cereri. Spring Boot oferă pentru aceste verificări adresele \texttt{/actuator/health/liveness} și \texttt{/actuator/health/readiness}, iar oprirea controlată, care lasă cererile în curs să se termine, este activată implicit \cite{springboot}. În Dropwizard, pentru aceleași verificări se folosesc endpoint-urile de pe portul de administrare, iar timpul maxim de oprire se configurează în fișierul YAML, prin \texttt{shutdownGracePeriod} \cite{dropwizard}.
+
+\subsection{Experiența de dezvoltare}
+
+Pentru un proiect nou, Spring Boot oferă Spring Initializr, un generator în care se aleg versiunea și funcționalitățile dorite, iar rezultatul este un proiect gata de rulat. În timpul dezvoltării, modulul DevTools repornește automat aplicația când se schimbă fișierele proiectului \cite{springboot}, iar mediile de dezvoltare oferă completare automată pentru proprietăți, folosind metadatele de configurare generate de Spring Boot \cite{springboot}. Dropwizard oferă un arhetip Maven pentru crearea proiectului, dar nu are un mecanism propriu de repornire automată.
+
+\subsection{Performanța}
+
+Nu a fost găsit un studiu publicat care să compare direct performanța versiunilor actuale ale celor două framework-uri, așa că comparația se poate face doar pe baza modului lor de funcționare. La pornire, Spring Boot scanează pachetele și evaluează configurarea automată înainte să creeze bean-urile, în timp ce Dropwizard doar validează fișierul YAML și creează obiectele înregistrate în metoda \texttt{run}. La funcționalitate egală, este de așteptat ca o aplicație Dropwizard să pornească mai repede. Spring Boot poate reduce diferența prin imaginile native amintite mai sus.
+
+După pornire, timpul de răspuns depinde mai ales de baza de date și de logica de business. Ambele framework-uri folosesc Jackson pentru JSON, deci un endpoint lent este de cele mai multe ori lent din cauza codului sau a bazei de date, nu a framework-ului.
+
+\subsection{Gestionarea versiunilor și actualizarea}
+
+Un serviciu folosește zeci de biblioteci, iar versiunile lor trebuie să fie compatibile între ele, de aceea ambele framework-uri rezolvă problema printr-o listă centrală de versiuni testate împreună. În Spring Boot, proiectul Maven poate moșteni \texttt{spring-boot-starter-parent} \cite{springboot}, iar în Dropwizard se importă \texttt{dropwizard-bom} \cite{dropwizard}. Programatorul alege astfel doar versiunea framework-ului, iar versiunile bibliotecilor sunt stabilite automat.
+
+Diferența apare la ritmul actualizărilor. Spring Boot 4.0 a apărut în noiembrie 2025, iar versiunea 4.1 a urmat în iunie 2026, adică doar șapte luni mai târziu. Trecerea între versiuni majore, cum a fost cea către 4.0, poate cere modificări în multe locuri, pentru că se schimbă multe biblioteci deodată. Dropwizard are mai puține biblioteci, deci o actualizare afectează de obicei mai puțin cod.
+
+\subsection{Ecosistem și module disponibile}
+
+Diferența de ecosistem se vede cel mai bine când se compară, pentru fiecare nevoie obișnuită, ce oferă oficial fiecare framework. Spring Boot are starter-e pentru aproape orice tehnologie din familia Spring \cite{springboot}, în timp ce Dropwizard are un set mai mic de module oficiale \cite{dropwizard}. Tabelul~\ref{tab:module} prezintă această comparație.
+
+\begin{table}[t]
+\caption{Soluții oficiale pentru nevoi frecvente ale unui serviciu}
+\label{tab:module}
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}p{1.9cm}p{2.8cm}p{2.8cm}@{}}
+\toprule
+Nevoie & Spring Boot & Dropwizard \\
+\midrule
+Baze de date relaționale & Spring Data JPA, Spring Data JDBC & dropwizard-jdbi3, dropwizard-hibernate \\
+Baze de date NoSQL & Spring Data MongoDB, Redis & Fără modul oficial \\
+Migrarea schemei & Flyway sau Liquibase & dropwizard-migrations (Liquibase) \\
+Securitate & Spring Security & dropwizard-auth \\
+Apeluri către alte servicii & RestClient, WebClient & dropwizard-client \\
+Mesagerie & Kafka, RabbitMQ & Fără modul oficial \\
+Testare & spring-boot-starter-test & dropwizard-testing \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Primele rânduri ale tabelului arată că nevoile de bază sunt acoperite de ambele. Un rând cu ``fără modul oficial'' nu înseamnă că lucrul respectiv este imposibil în Dropwizard, ci doar că biblioteca trebuie adusă și întreținută de echipă.
+
+%=====================================================================
+\section{Exemplu de implementare}
+\label{sec:studiu}
+%=====================================================================
+
+Pentru un caz concret se consideră un serviciu pentru un catalog de produse, legat la o bază de date relațională, care permite citirea unui produs după identificator și adăugarea unui produs nou. Interfața de acces la date oferă în plus o căutare a produselor sub un anumit preț, iar serviciul verifică datele primite. Fig.~\ref{fig:cerere} arată drumul unei cereri, care este același în ambele framework-uri.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+  \begin{scope}[every node/.style={bloc, minimum width=1.65cm, text width=1.5cm}]
+    \node (c1) at (0,0) {Client};
+    \node[right=0.35cm of c1] (c2) {Clasa REST};
+    \node[right=0.35cm of c2] (c3) {Acces la date};
+    \node[right=0.35cm of c3] (c4) {Baza de date};
+  \end{scope}
+  \draw[sageata] (c1) -- (c2);
+  \draw[sageata] (c2) -- (c3);
+  \draw[sageata] (c3) -- (c4);
+\end{tikzpicture}
+\caption{Drumul unei cereri prin serviciul de produse}
+\label{fig:cerere}
+\end{figure}
+
+Modelul de date transmis clientului și regulile de validare sunt identice în ambele implementări. Stratul de acces la date arată în schimb cel mai bine diferența dintre cele două abordări. În Spring Boot, interogările sunt generate de Spring Data JPA, unde JPA înseamnă Jakarta Persistence API, iar în Dropwizard ele sunt scrise explicit cu JDBI. Listing~\ref{lst:persistence} prezintă modelul comun alături de cele două interfețe.
+
+\begin{lstlisting}[caption={Modelul validat și accesul la date în Spring Data JPA și JDBI},label={lst:persistence}]
+public record ProductDto(
+    Long id,
+    @NotBlank String name,
+    @Positive double price) {}
+
+// Spring Data JPA (Jakarta Persistence)
+@Entity
+@Table(name = "products")
+public class ProductEntity {
+  @Id
+  private Long id;
+  private String name;
+  private double price;
+
+  protected ProductEntity() {}
+  public ProductEntity(Long id, String name, double price) {
+    this.id = id;
+    this.name = name;
+    this.price = price;
+  }
+  public Long getId() { return id; }
+  public String getName() { return name; }
+  public double getPrice() { return price; }
+}
+
+public interface ProductRepository
+    extends JpaRepository<ProductEntity, Long> {
+  List<ProductEntity> findByPriceLessThan(double maxPrice);
+}
+
+// Dropwizard cu JDBI 3
+@RegisterConstructorMapper(ProductDto.class)
+public interface ProductDao {
+  @SqlQuery("SELECT id, name, price FROM products " +
+            "WHERE id = :id")
+  Optional<ProductDto> findById(@Bind("id") Long id);
+
+  @SqlQuery("SELECT id, name, price FROM products " +
+            "WHERE price < :maxPrice")
+  List<ProductDto> findCheaperThan(
+      @Bind("maxPrice") double maxPrice);
+
+  @SqlUpdate("INSERT INTO products (id, name, price) " +
+             "VALUES (:id, :name, :price)")
+  void insert(@Bind("id") Long id,
+              @Bind("name") String name,
+              @Bind("price") double price);
+}
+\end{lstlisting}
+
+În Spring Boot, interfața \texttt{ProductRepository} nu conține niciun SQL, pentru că implementarea operațiilor de bază și a metodei \texttt{findByPriceLessThan} este generată automat, pe baza numelui metodei. În Dropwizard, fiecare interogare apare scrisă în clar deasupra metodei corespunzătoare. Stratul web din Spring Boot folosește adnotările Spring MVC, ca în Listing~\ref{lst:sb-web}.
+
+\begin{lstlisting}[caption={Resursa REST în Spring Boot},label={lst:sb-web}]
+@RestController
+@RequestMapping("/products")
+public class ProductController {
+  private final ProductRepository repository;
+
+  public ProductController(ProductRepository repository) {
+    this.repository = repository;
+  }
+
+  @GetMapping("/{id}")
+  public ResponseEntity<ProductDto> get(
+      @PathVariable Long id) {
+    return repository.findById(id)
+        .map(e -> new ProductDto(
+            e.getId(), e.getName(), e.getPrice()))
+        .map(ResponseEntity::ok)
+        .orElse(ResponseEntity.notFound().build());
+  }
+
+  @PostMapping
+  public ResponseEntity<ProductDto> create(
+      @Valid @RequestBody ProductDto dto) {
+    var entity = new ProductEntity(
+        dto.id(), dto.name(), dto.price());
+    repository.save(entity);
+    return ResponseEntity.status(201).body(dto);
+  }
+}
+\end{lstlisting}
+
+În Dropwizard, resursa folosește adnotările standard Jakarta REST și apelează direct interfața \texttt{ProductDao}, așa cum se vede în Listing~\ref{lst:dw-web}.
+
+\begin{lstlisting}[caption={Resursa REST în Dropwizard},label={lst:dw-web}]
+@Path("/products")
+@Produces(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_JSON)
+public class ProductResource {
+  private final ProductDao dao;
+
+  public ProductResource(ProductDao dao) {
+    this.dao = dao;
+  }
+
+  @GET
+  @Path("/{id}")
+  public ProductDto get(@PathParam("id") Long id) {
+    return dao.findById(id)
+        .orElseThrow(NotFoundException::new);
+  }
+
+  @POST
+  public Response create(@Valid ProductDto dto) {
+    dao.insert(dto.id(), dto.name(), dto.price());
+    return Response.status(201).entity(dto).build();
+  }
+}
+\end{lstlisting}
+
+Cele două clase au aproape aceeași formă și diferă doar prin numele adnotărilor și prin felul în care se construiește răspunsul. Modul de asamblare a componentelor se vede însă în clasa principală, prezentată în Listing~\ref{lst:sb-app} pentru Spring Boot și în Listing~\ref{lst:dw-app} pentru Dropwizard.
+
+\begin{lstlisting}[caption={Clasa principală în Spring Boot},label={lst:sb-app}]
+@SpringBootApplication
+public class ProductApplication {
+  public static void main(String[] args) {
+    SpringApplication.run(ProductApplication.class, args);
+  }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[caption={Clasa principală și configurarea bazei de date în Dropwizard},label={lst:dw-app}]
+public class ProductConfig extends Configuration {
+  @Valid
+  @NotNull
+  @JsonProperty("database")
+  private DataSourceFactory database =
+      new DataSourceFactory();
+
+  public DataSourceFactory getDataSourceFactory() {
+    return database;
+  }
+}
+
+public class ProductApplication
+    extends Application<ProductConfig> {
+  public static void main(String[] args) throws Exception {
+    new ProductApplication().run(args);
+  }
+
+  @Override
+  public void run(ProductConfig cfg, Environment env) {
+    var factory = new JdbiFactory();
+    Jdbi jdbi = factory.build(
+        env, cfg.getDataSourceFactory(), "postgresql");
+    ProductDao dao = jdbi.onDemand(ProductDao.class);
+    env.jersey().register(new ProductResource(dao));
+  }
+}
+\end{lstlisting}
+
+În Spring Boot, clasa principală nu menționează baza de date și nici repository-ul, pentru că sursa de conexiuni și implementarea interfeței sunt create automat, pe baza proprietăților din fișierul de configurare. În Dropwizard, configurarea bazei de date este declarată explicit în clasa \texttt{ProductConfig}, prin obiectul \texttt{DataSourceFactory}, iar în metoda \texttt{run} clasa \texttt{JdbiFactory} construiește instanța JDBI și creează tot ea un grup de conexiuni gestionat de framework, împreună cu o verificare de sănătate pentru legătura cu baza de date \cite{dropwizard}.
+
+Diferența se vede și când serviciul primește o resursă complet nouă, de exemplu pentru categoriile de produse. În Spring Boot noua clasă este găsită automat, pe când în Dropwizard trebuie adăugată o linie de înregistrare în metoda \texttt{run}, iar dacă linia este uitată, endpoint-urile noi nu există și greșeala se observă abia la testare.
+
+%=====================================================================
+\section{Discuții}
+\label{sec:discutii}
+%=====================================================================
+
+\subsection{Avantaje și limitări}
+
+Privite împreună, criteriile din Capitolul~\ref{sec:comparatie} arată că punctele tari și punctele slabe ale fiecărui framework au aceeași sursă. La Spring Boot, configurarea automată grăbește dezvoltarea, dar tot ea face depanarea mai grea atunci când regulile implicite nu produc rezultatul așteptat.
+
+La Dropwizard, codul explicit face aplicația ușor de urmărit, însă înseamnă și că fiecare integrare nouă trebuie scrisă de mână, astfel încât avantajul transparenței este mare la început și scade pe măsură ce serviciul crește.
+
+\subsection{Documentație, comunitate și curba de învățare}
+
+Spring are o comunitate foarte mare, iar documentația oficială este detaliată și actualizată la fiecare versiune. Acest lucru este valabil pentru Spring Boot \cite{springboot}, dar și pentru proiectele de bază, precum Spring Framework \cite{springframework} sau Spring Security \cite{springsecurity}.
+
+Dropwizard are o comunitate mai mică, iar documentația lui este scurtă și clară \cite{dropwizard}. Pentru detalii se poate apela la documentația bibliotecilor pe care le integrează, precum Jersey \cite{jersey} sau Metrics \cite{metrics}.
+
+Curba de învățare urmează aceeași diferență de filozofie. Spring Boot este foarte accesibil la început, pentru că o aplicație funcțională se obține repede, dar devine mai dificil când trebuie înțeles sau schimbat un comportament configurat automat. Dropwizard cere mai mult cod încă de la început, însă dificultatea rămâne aproape constantă, pentru că nu există mecanisme ascunse.
+
+\subsection{Evoluția unui serviciu în timp}
+
+Diferențele devin mai vizibile dacă se urmărește ce se întâmplă cu un serviciu pe măsură ce crește. La început, serviciul are doar câteva endpoint-uri și o bază de date, iar cele două implementări sunt aproape la fel de simple. Mai târziu se adaugă autentificare, dar efortul rămâne comparabil, pentru că ambele framework-uri au module oficiale pentru asta.
+
+Într-o etapă următoare, serviciul trebuie să trimită mesaje prin Kafka, iar aici Spring Boot are o integrare oficială, în timp ce în Dropwizard clientul Kafka trebuie integrat manual. Cu cât serviciul are mai multe integrări, cu atât crește cantitatea de cod scris manual în Dropwizard.
+
+\subsection{Migrarea între cele două framework-uri}
+
+O întrebare practică este cât de greu se trece de la un framework la celălalt. Să presupunem că un serviciu scris în Dropwizard crește și are nevoie de ecosistemul Spring. O parte importantă a codului poate fi păstrată, pentru că modelul de date și regulile de validare nu depind de framework. Mai mult, Jersey poate fi folosit și într-o aplicație Spring Boot \cite{springboot}, deci resursele Jakarta REST nu trebuie rescrise imediat.
+
+Trebuie refăcute în schimb părțile care țin de framework. Legarea componentelor din metoda \texttt{run} este înlocuită de adnotările Spring, iar clasa de configurare devine un fișier de proprietăți. Verificările de sănătate devin indicatori Actuator. Migrarea în sens invers este de obicei mai grea, pentru că codul Spring folosește adesea funcționalități fără echivalent direct în Dropwizard, cum sunt repository-urile generate de Spring Data. Din acest motiv, alegerea inițială contează mai mult atunci când serviciul are șanse să crească mult.
+
+\subsection{Alegerea în funcție de echipă și de proiect}
+
+Pe lângă criteriile tehnice, alegerea depinde și de echipa care va dezvolta serviciul. O echipă care are deja experiență cu Spring va fi productivă imediat în Spring Boot, pe când o echipă mică, ce întreține câteva servicii bine delimitate, poate prefera transparența Dropwizard.
+
+Contează și cât timp va fi folosit serviciul. Pentru un serviciu care va primi multe funcționalități noi, ecosistemul Spring reduce riscul ca o nevoie viitoare să nu fie acoperită, iar un serviciu cu un scop îngust și stabil poate fi scris mai simplu în Dropwizard. Contează și ce folosește restul organizației. Dacă celelalte servicii folosesc deja Spring Boot, păstrarea aceleiași tehnologii simplifică întreținerea comună.
+
+\subsection{Sustenabilitatea pe termen lung}
+
+Un framework ales pentru un serviciu de producție trebuie să primească actualizări timp de mai mulți ani. Spring este dezvoltat de o echipă susținută de Broadcom și are lansări dese, iar documentația fiecărei versiuni este publicată oficial \cite{springboot}.
+
+Dropwizard a avut lansări regulate de-a lungul a peste zece ani, printre care trecerea la Jakarta EE și linia 5.x, lansată în 2025 \cite{dropwizard}. Pentru un serviciu critic merită verificat cât de des apar versiuni noi ale framework-ului ales. Bibliotecile pe care se bazează Dropwizard, precum Jetty sau Jersey, sunt oricum proiecte mature, cu dezvoltare proprie.
+
+\subsection{Alternative moderne}
+
+În ultimii ani au apărut și alte framework-uri pentru microservicii în Java, printre care cele mai cunoscute sunt Quarkus și Helidon. Ele au fost gândite de la început pentru containere, iar Quarkus, de exemplu, mută o parte din munca de la pornire în etapa de compilare. Ambele pot folosi, la fel ca Dropwizard, standardul Jakarta REST. Aceste framework-uri ocupă astăzi o parte din nișa în care se afla Dropwizard, dar Dropwizard rămâne o opțiune bună pentru cine vrea un framework minimal, bazat pe biblioteci Java obișnuite.
+
+\subsection{Cazuri de utilizare}
+
+Două exemple arată bine diferența. Primul este o platformă de comerț online formată din multe servicii, care comunică prin Kafka și folosesc un furnizor extern de autentificare, iar un astfel de sistem are nevoie de multe integrări, deci se potrivește cu Spring Boot. Al doilea exemplu este un serviciu intern care expune trei endpoint-uri REST și care poate fi scris foarte curat în Dropwizard. Fig.~\ref{fig:alegere} rezumă alegerea sub forma unei scheme.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+  \node[bloc, text width=3.7cm] (q1) at (0,0) {Sistem cu multe servicii și integrări?};
+  \node[rezultat, text width=2.2cm] (r1) at (4.4,0) {Spring Boot};
+  \node[bloc, text width=3.7cm] (q2) at (0,-1.45) {Pornire foarte rapidă sau imagine nativă?};
+  \node[rezultat, text width=2.2cm] (r2) at (4.4,-1.45) {Spring Boot cu GraalVM};
+  \node[bloc, text width=3.7cm] (q3) at (0,-2.9) {Serviciu REST mic, cu cod explicit?};
+  \node[rezultat, text width=2.2cm] (r3) at (4.4,-2.9) {Dropwizard};
+  \node[rezultat, text width=2.2cm] (r4) at (0,-4.2) {Spring Boot};
+  \draw[sageata] (q1) -- node[eticheta, above] {da} (r1);
+  \draw[sageata] (q2) -- node[eticheta, above] {da} (r2);
+  \draw[sageata] (q3) -- node[eticheta, above] {da} (r3);
+  \draw[sageata] (q1) -- node[eticheta, right] {nu} (q2);
+  \draw[sageata] (q2) -- node[eticheta, right] {nu} (q3);
+  \draw[sageata] (q3) -- node[eticheta, right] {nu} (r4);
+\end{tikzpicture}
+\caption{Schemă simplă de alegere între Spring Boot și Dropwizard}
+\label{fig:alegere}
+\end{figure}
+
+\subsection{Sinteza comparației}
+
+Tabelul~\ref{tab:sinteza} adună toate criteriile. Citit pe rânduri, el arată că diferențele țin mai ales de efortul de integrare, nu de limite tehnice absolute, iar aproape orice se face în Spring Boot se poate face și în Dropwizard, doar că manual.
+
+\begin{table*}[t]
+\caption{Sinteza comparației dintre Spring Boot și Dropwizard}
+\label{tab:sinteza}
+\centering
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}p{3.6cm}p{6.4cm}p{6.4cm}@{}}
+\toprule
+Criteriu & Spring Boot & Dropwizard \\
+\midrule
+Filozofie & Convenție și configurare automată & Cod explicit, biblioteci mature integrate \\
+Injecția dependențelor & Container IoC complet & Manuală, prin constructori \\
+Model REST & Spring MVC, WebFlux, opțional Jersey & Jakarta REST prin Jersey \\
+Concurență & Fire virtuale, model reactiv & Grup de fire configurabil, resurse asincrone \\
+Validare & Starter separat & Inclusă, răspuns 422 \\
+Configurare & Surse multiple, profiluri & Un fișier YAML transformat într-o clasă \\
+Baze de date & Spring Data (relaționale și NoSQL) & JDBI, Hibernate \\
+Monitorizare & Actuator, Micrometer & Metrics, port de administrare separat \\
+Securitate & Spring Security (OAuth 2.0, OpenID Connect, JWT) & dropwizard-auth (HTTP Basic, token Bearer) \\
+Testare & Teste pe straturi, Testcontainers & Extensii JUnit 5 \\
+Comunicare între servicii & Clienți HTTP declarativi, Kafka, RabbitMQ & Client HTTP cu metrici, restul manual \\
+Livrare & Imagine de container din build, imagini native & Dockerfile obișnuit \\
+Pornire & Mai lentă, optimizabilă & De obicei mai rapidă \\
+Versiunea Jackson & Jackson 3 & Jackson 2 \\
+Comunitate & Foarte mare & Mai mică \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+%=====================================================================
+\section{Concluzii}
+\label{sec:concluzii}
+%=====================================================================
+
+Spring Boot și Dropwizard rezolvă aceeași problemă, construirea de servicii REST independente și pregătite pentru producție, dar pornesc de la principii aproape opuse. Spring Boot urmărește ca framework-ul să facă cât mai mult în locul programatorului, în timp ce Dropwizard lasă totul vizibil în cod și se bazează pe un număr mic de biblioteci mature.
+
+Comparația pe criterii arată că, pentru nevoile de bază ale unui serviciu REST, cele două framework-uri sunt apropiate, iar codul scris pentru endpoint-uri arată aproape la fel. Spring Boot oferă mult mai mult la injecția dependențelor și la integrarea cu alte sisteme, având avantajul și la opțiunile de livrare. Dropwizard câștigă la transparență și la simplitatea configurării, iar la el monitorizarea face parte direct din nucleu.
+
+Spring Boot este deci alegerea potrivită pentru majoritatea proiectelor mari, mai ales pentru sistemele care trebuie să crească și să se lege de multe alte componente. Dropwizard rămâne o opțiune matură pentru servicii REST simple și bine delimitate.
+
+%=====================================================================
+\begin{thebibliography}{8}
+
+\bibitem{newman2021}
+S. Newman, \textit{Building Microservices: Designing Fine-Grained Systems}, ed. a 2-a. Sebastopol, CA, SUA: O'Reilly Media, 2021.
+
+\bibitem{springboot}
+Echipa Spring, \textit{Spring Boot Reference Documentation}, versiunea 4.1. Broadcom, iunie 2026.
+
+\bibitem{dropwizard}
+Echipa Dropwizard, \textit{Dropwizard Documentation}, versiunea 5.0.2, 31 mai 2026.
+
+\bibitem{metrics}
+Echipa Dropwizard, \textit{Dropwizard Metrics Documentation}, versiunea 4.2. Ultima versiune publicată: 4.2.39, 26 mai 2026.
+
+\bibitem{jakartarest}
+Eclipse Foundation, \textit{Jakarta RESTful Web Services Specification}, versiunea 4.0. Eclipse Foundation, 2024.
+
+\bibitem{jersey}
+Eclipse Foundation, \textit{Eclipse Jersey 3.1.11 User Guide}. Eclipse Foundation, 8 august 2025.
+
+\bibitem{springframework}
+Echipa Spring, \textit{Spring Framework Reference Documentation}, versiunea 7.0. Broadcom, 13 noiembrie 2025.
+
+\bibitem{springsecurity}
+Echipa Spring, \textit{Spring Security Reference Documentation}, versiunea 7.1. Broadcom, 2026.
+
+\end{thebibliography}
+
+\end{document}
